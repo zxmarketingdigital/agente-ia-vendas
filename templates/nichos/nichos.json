@@ -1,0 +1,169 @@
+{
+  "versao": 1,
+  "observacao": "Cada nicho gera o SYSTEM_PROMPT do agente. checkout_automatico=false: nos nichos o link vai dentro do prompt, e o envio automático de checkout do template fica desligado (CHECKOUT_LINK vazio).",
+  "nichos": [
+    {
+      "id": "clinica",
+      "nome": "Clínica / consultório",
+      "arquivo": "clinica.md",
+      "agenda": true,
+      "descricao": "Acolhe, tira dúvidas simples e agenda consulta ou procedimento (nome, procedimento, dia e horário).",
+      "campos": [
+        {
+          "chave": "NOME_NEGOCIO",
+          "pergunta": "Qual o nome da clínica ou consultório?"
+        },
+        {
+          "chave": "PROCEDIMENTOS",
+          "pergunta": "Quais consultas e procedimentos vocês fazem? (pode incluir valores, se quiser que o agente informe)"
+        },
+        {
+          "chave": "HORARIO_ATENDIMENTO",
+          "pergunta": "Qual o horário de atendimento? (dias e horas)"
+        },
+        {
+          "chave": "ENDERECO",
+          "pergunta": "Qual o endereço da clínica?"
+        },
+        {
+          "chave": "CONVENIOS_PAGAMENTO",
+          "pergunta": "Quais convênios e formas de pagamento vocês aceitam?",
+          "default": "não informado (se perguntarem, diga que vai confirmar com a equipe)"
+        }
+      ],
+      "checkout_automatico": false
+    },
+    {
+      "id": "estetica",
+      "nome": "Estética / beleza",
+      "arquivo": "estetica.md",
+      "agenda": true,
+      "descricao": "Apresenta os serviços e agenda o horário (mesmo fluxo de agendamento da clínica).",
+      "campos": [
+        {
+          "chave": "NOME_NEGOCIO",
+          "pergunta": "Qual o nome do seu espaço de estética?"
+        },
+        {
+          "chave": "SERVICOS",
+          "pergunta": "Quais serviços vocês oferecem? (pode incluir valores)"
+        },
+        {
+          "chave": "HORARIO_ATENDIMENTO",
+          "pergunta": "Qual o horário de atendimento? (dias e horas)"
+        },
+        {
+          "chave": "ENDERECO",
+          "pergunta": "Qual o endereço?"
+        },
+        {
+          "chave": "OBSERVACOES",
+          "pergunta": "Alguma observação importante? (profissionais, formas de pagamento, cuidados)",
+          "default": "não informado (se perguntarem, diga que vai confirmar com a equipe)"
+        }
+      ],
+      "checkout_automatico": false
+    },
+    {
+      "id": "delivery",
+      "nome": "Delivery / restaurante",
+      "arquivo": "delivery.md",
+      "agenda": false,
+      "descricao": "Monta o pedido com o cliente (itens, endereço, pagamento) e passa o resumo para a equipe finalizar.",
+      "campos": [
+        {
+          "chave": "NOME_NEGOCIO",
+          "pergunta": "Qual o nome do restaurante ou delivery?"
+        },
+        {
+          "chave": "CARDAPIO",
+          "pergunta": "Qual o cardápio? (cole os itens e preços, ou o link do cardápio)"
+        },
+        {
+          "chave": "AREA_ENTREGA",
+          "pergunta": "Quais bairros ou regiões vocês entregam?"
+        },
+        {
+          "chave": "TAXA_E_PRAZO",
+          "pergunta": "Qual a taxa de entrega e o prazo médio?"
+        },
+        {
+          "chave": "HORARIO_FUNCIONAMENTO",
+          "pergunta": "Qual o horário de funcionamento?"
+        },
+        {
+          "chave": "FORMAS_PAGAMENTO",
+          "pergunta": "Quais formas de pagamento aceitam?"
+        },
+        {
+          "chave": "LINK_PEDIDO",
+          "pergunta": "Tem link para o cliente pedir direto (iFood, site, cardápio digital)? Se não tiver, deixe em branco",
+          "default": "não tem"
+        }
+      ],
+      "checkout_automatico": false
+    },
+    {
+      "id": "imobiliaria",
+      "nome": "Imobiliária / corretor",
+      "arquivo": "imobiliaria.md",
+      "agenda": false,
+      "descricao": "Qualifica o interessado (compra/aluguel, região, valor, prazo) e entrega o perfil pronto para o corretor.",
+      "campos": [
+        {
+          "chave": "NOME_NEGOCIO",
+          "pergunta": "Qual o nome da imobiliária ou do corretor?"
+        },
+        {
+          "chave": "TIPOS_E_REGIOES",
+          "pergunta": "Quais tipos de imóvel e regiões vocês atendem?"
+        },
+        {
+          "chave": "HORARIO_ATENDIMENTO",
+          "pergunta": "Qual o horário em que a equipe atende?"
+        },
+        {
+          "chave": "COMO_FUNCIONA_VISITA",
+          "pergunta": "Como funcionam as visitas? (agendadas com corretor, plantão, etc.)",
+          "default": "não informado (se perguntarem, diga que vai confirmar com a equipe)"
+        }
+      ],
+      "checkout_automatico": false
+    },
+    {
+      "id": "loja",
+      "nome": "Loja / varejo",
+      "arquivo": "loja.md",
+      "agenda": false,
+      "descricao": "Ajuda o cliente a escolher o produto, trata objeções e passa o pedido fechado para a equipe.",
+      "campos": [
+        {
+          "chave": "NOME_NEGOCIO",
+          "pergunta": "Qual o nome da loja?"
+        },
+        {
+          "chave": "PRODUTOS_E_PRECOS",
+          "pergunta": "Quais produtos principais e preços? (cole a lista ou os destaques)"
+        },
+        {
+          "chave": "FORMAS_PAGAMENTO",
+          "pergunta": "Quais formas de pagamento aceitam?"
+        },
+        {
+          "chave": "ENTREGA_E_TROCAS",
+          "pergunta": "Como funcionam entrega, retirada e trocas?"
+        },
+        {
+          "chave": "HORARIO_ATENDIMENTO",
+          "pergunta": "Qual o horário de atendimento?"
+        },
+        {
+          "chave": "LINK_LOJA",
+          "pergunta": "Tem loja online ou catálogo com link? Se não tiver, deixe em branco",
+          "default": "não tem"
+        }
+      ],
+      "checkout_automatico": false
+    }
+  ]
+}

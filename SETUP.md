@@ -114,6 +114,15 @@ Se a escolha for **Google Gemini (B)**, avise ANTES de pedir a chave — é o po
 >
 > ⚠️ Não precisa instalar o Gemini CLI nem usar o Google Cloud Console — a chave vem só do AI Studio."
 
+Cada opção usa **um modelo fixo** (é o mesmo que `setup/test_api.py` testa). Use estes valores ao
+preencher `{{AI_PROVIDER}}` e `{{AI_MODEL}}` na Etapa 6, sem trocar por outro:
+
+| Escolha | `{{AI_PROVIDER}}` | `{{AI_MODEL}}` | Transcreve áudio (Etapa 5.1) |
+|---|---|---|---|
+| A) OpenAI | `openai` | `gpt-5.4-mini` | Sim (whisper-1) |
+| B) Google Gemini | `gemini` | `gemini-2.5-flash` | Sim (o próprio Gemini) |
+| C) Anthropic Claude | `anthropic` | `claude-opus-4-6` | Não (a API da Anthropic não transcreve áudio) |
+
 Peça a API key e execute: `python3 setup/test_api.py --provider X --key Y`
 
 - Chave começando com `AQ.` **é válida** (formato atual do AI Studio): valide normalmente com o `test_api.py`. Nunca recuse uma chave só pelo prefixo — o que decide é o teste.
@@ -124,6 +133,39 @@ Peça a API key e execute: `python3 setup/test_api.py --provider X --key Y`
 ---
 
 ## Etapa 5 — Informações do Produto
+
+### 5.0 — Tipo de negócio (prompt pronto por nicho)
+
+Pergunte primeiro:
+
+> "Seu agente vai atender qual tipo de negócio?
+>
+> **1)** Clínica ou consultório (com agendamento de horário)
+> **2)** Estética, salão ou barbearia (com agendamento de horário)
+> **3)** Delivery ou restaurante
+> **4)** Imobiliária ou corretor
+> **5)** Loja ou comércio
+> **6)** Outro — vendo um produto ou serviço digital (curso, mentoria, serviço)"
+
+Para ver a lista atualizada: `python3 setup/nichos.py listar` (no Windows, `python`).
+
+- **Opções 1 a 5 (nicho):** pule o roteiro BANT abaixo e siga o **Fluxo de nicho** (logo após a lista de perguntas). Não há link de checkout: o agente atende, tira dúvidas e passa para a equipe (ou agenda, nas opções 1 e 2).
+- **Opção 6:** siga as perguntas abaixo, como sempre.
+
+### 5.1 — Transcrição de áudio (opcional, vale para todos os tipos)
+
+Só pergunte se o provedor da Etapa 4 for **OpenAI** ou **Gemini**:
+
+> "Seus clientes costumam mandar áudio no WhatsApp? Posso ligar a transcrição: o agente
+> ouve o áudio, transforma em texto e responde normalmente. Usa a mesma chave de IA que você
+> já configurou (custo de centavos por áudio). Quer ligar? (sim/não)"
+
+- **Sim** → `{{AUDIO_TRANSCRIPTION}}` = `on`
+- **Não**, ou provedor Anthropic (avise que ele não transcreve áudio) → `{{AUDIO_TRANSCRIPTION}}` = `off`
+
+Com a transcrição desligada o áudio é ignorado, como sempre foi.
+
+### Perguntas do produto (opção 6)
 
 Colete uma pergunta por vez:
 
@@ -139,6 +181,18 @@ Com essas informações, **gere o SYSTEM_PROMPT automaticamente** usando metodol
 - **Budget:** introduzir o investimento de forma natural
 - **Timeline:** criar urgência genuína sem pressão
 
+### Fluxo de nicho (opções 1 a 5)
+
+1. Veja as perguntas do nicho: `python3 setup/nichos.py campos <id>` (ids: `clinica`, `estetica`, `delivery`, `imobiliaria`, `loja`). Faça **uma pergunta por vez** com o texto de `pergunta` de cada campo; campos com `default` podem ficar em branco.
+2. Pergunte também a **frase que o cliente envia para começar** (`{{TRIGGER_EXACT}}`; sugira uma, por exemplo "Quero agendar") e use o nome do negócio como `{{PRODUCT_NAME}}`.
+3. Gere o prompt já escapado para `SYSTEM_PROMPT = """..."""`:
+   ```bash
+   python3 setup/nichos.py gerar <id> --campo NOME_NEGOCIO="..." --campo CAMPO2="..." --saida ~/meu-agente/system_prompt.txt
+   ```
+   (ou `--campos-json arquivo.json` com `{CHAVE: valor}`). O comando para com erro e lista o que faltou se algum campo obrigatório estiver vazio.
+4. Nicho com agenda (`clinica`, `estetica`): avise o aluno que os agendamentos caem na planilha `~/meu-agente/agendamentos.csv` (abre no Excel ou no Google Planilhas) e pergunte se prefere outro local; se sim, preencha `{{AGENDA_PATH}}` com o caminho (no Windows pode escrever `C:\Users\nome\agenda.csv` como está, mas **sem barra invertida no fim**). Para ver a agenda: `python3 ~/meu-agente/agenda_template.py --listar`.
+5. Use `{{CHECKOUT_LINK}}` **vazio** (`""`) no `agent_core_template.py` e no `agent_template.py`. Nicho não manda link de venda automaticamente.
+
 ---
 
 ## Etapa 6 — Gerar os Arquivos
@@ -147,15 +201,24 @@ Com os dados coletados, leia os templates e substitua todos os `{{placeholders}}
 
 - `templates/shared/agent_core_template.py`
 - `templates/shared/sessions_template.py`
+- `templates/shared/agenda_template.py` (`{{AGENDA_PATH}}`: caminho da planilha; deixe vazio para o padrão `~/meu-agente/agendamentos.csv`)
+- `templates/shared/audio_template.py` (`{{AUDIO_TRANSCRIPTION}}`: `on` ou `off`, da Etapa 5.1)
 - `templates/whatsapp/agent_template.py`
 - `templates/whatsapp/watcher_template.py`
+
+`{{AI_PROVIDER}}` e `{{AI_MODEL}}` vêm da tabela da Etapa 4.
 
 `{{EVOLUTION_API_KEY}}` = valor de `AUTHENTICATION_API_KEY` em
 `~/meu-agente/evolution-api/.env` (gerado na Etapa 2).
 
-Salve os arquivos gerados em:
-- `~/meu-agente/agent.py`
-- `~/meu-agente/watcher.py`
+Salve os arquivos gerados em (os módulos compartilhados mantêm o nome do template, porque
+`agent.py` e `watcher.py` os importam assim):
+- `~/meu-agente/agent.py` (do `agent_template.py`)
+- `~/meu-agente/watcher.py` (do `watcher_template.py`)
+- `~/meu-agente/agent_core_template.py`
+- `~/meu-agente/sessions_template.py`
+- `~/meu-agente/agenda_template.py`
+- `~/meu-agente/audio_template.py`
 - `~/meu-agente/.env`
 
 Crie o diretório se necessário: `mkdir -p ~/meu-agente`

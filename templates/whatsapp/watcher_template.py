@@ -5,6 +5,8 @@ watcher.py — Monitora WhatsApp via Evolution API e ativa agente de vendas
 Poll a cada 3s na Evolution API local buscando mensagens novas.
 Filtra grupos, mensagens próprias e formato LID.
 Chama agent.handle_message() e envia resposta via Evolution API.
+Áudio do lead: se a transcrição estiver ligada (audio_template.py), vira texto
+antes de chegar no agente; desligada, o áudio é ignorado.
 
 Execução:
   python3 watcher.py                    ← roda indefinidamente
@@ -32,13 +34,16 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 sys.path.insert(0, str(Path(__file__).parent))
-from agent import handle_message, is_trigger
+from agent import handle_message, is_trigger, init_db, has_active_session
+import audio_template
 
 # ── Configuração (preenchida pelo setup) ──────────────────────────────────────
 EVOLUTION_URL = "http://localhost:8080"
 EVOLUTION_API_KEY = "{{EVOLUTION_API_KEY}}"
 INSTANCE_NAME = "meu-agente"
 POLL_INTERVAL = 3  # segundos
+
+MSG_AUDIO_FALHOU = "Não consegui ouvir seu áudio agora 😕 Pode me mandar por escrito?"
 
 STATE_FILE = Path.home() / "meu-agente" / "watcher_state.json"
 STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -140,12 +145,21 @@ def extract_message_data(msg) -> dict:
         ""
     )
 
+    audio = message_content.get("audioMessage")
+
     return {
         "id": key.get("id", ""),
         "phone": phone,
         "name": push_name,
         "text": text.strip(),
+        "is_audio": isinstance(audio, dict),
+        "audio_mimetype": (audio or {}).get("mimetype", "") if isinstance(audio, dict) else "",
     }
+
+
+def transcribe_message_audio(msg_data: dict) -> str:
+    """Baixa o áudio da Evolution API e transcreve. Retorna "" se falhar."""
+    return audio_template.transcribe_from_evolution(evolution_request, INSTANCE_NAME, msg_data)
 
 
 # ── State ─────────────────────────────────────────────────────────────────────
@@ -171,6 +185,7 @@ def save_state(state: dict):
 
 def watch():
     logger.info("🔍 Watcher iniciado")
+    init_db()  # cria as tabelas do histórico se ainda não existem (idempotente)
     state = load_state()
 
     while True:
@@ -179,7 +194,10 @@ def watch():
 
             for msg in messages:
                 msg_data = extract_message_data(msg)
-                if not msg_data or not msg_data.get("phone") or not msg_data.get("text"):
+                if not msg_data or not msg_data.get("phone"):
+                    continue
+                quer_audio = msg_data.get("is_audio") and audio_template.is_enabled()
+                if not msg_data.get("text") and not quer_audio:
                     continue
 
                 msg_id = msg_data["id"]
@@ -187,9 +205,18 @@ def watch():
                     continue
 
                 state["seen_ids"].append(msg_id)
+                save_state(state)  # já gravado: um reinício não reprocessa nem duplica a resposta
                 phone = msg_data["phone"]
                 name = msg_data["name"]
                 text = msg_data["text"]
+
+                if not text:  # áudio com transcrição ligada
+                    text = transcribe_message_audio(msg_data)
+                    if not text:
+                        if has_active_session(phone):
+                            send_whatsapp(phone, MSG_AUDIO_FALHOU)
+                        continue
+                    logger.info("🎤 Áudio transcrito")
 
                 logger.info(f"📩 {name} ({phone}): {text[:60]}")
 

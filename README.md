@@ -19,12 +19,12 @@ claude --model opus --effort high
 npm install -g @openai/codex
 git clone https://github.com/zxmarketingdigital/agente-ia-vendas.git
 cd agente-ia-vendas
-codex -m gpt-6-sol -c model_reasoning_effort=high
+codex -c model_reasoning_effort=high
 ```
 
-> 🧠 **Instale sempre com o modelo mais forte, no nível alto:** **Opus** no Claude Code ou
-> **GPT-6-Sol** no Codex, com esforço **High**. A última linha de cada bloco já abre a IA
-> assim. Modelo menor erra mais no meio da instalação e deixa bug no agente.
+> 🧠 **Instale sempre no esforço alto:** **Opus** com esforço **High** no Claude Code, e o
+> modelo padrão do Codex com esforço **High**. A última linha de cada bloco já abre a IA
+> assim. Esforço baixo erra mais no meio da instalação e deixa bug no agente.
 
 > **A primeira linha instala a IA — não pule.** Ela é o que faz o comando `claude`
 > (ou `codex`) existir no seu terminal. Se você já instalou antes, rodar de novo
@@ -34,13 +34,13 @@ codex -m gpt-6-sol -c model_reasoning_effort=high
 > a versão **LTS mais recente** em [nodejs.org](https://nodejs.org) e cole as linhas de novo
 > (o Claude Code exige Node 22 ou mais novo).
 >
-> **O Codex abriu com `The 'gpt-6-sol' model is not supported when using Codex with a ChatGPT account`?**
-> Quase sempre é o Codex instalado no seu computador numa versão antiga, que ainda não conhece esse modelo.
-> Atualize com `npm install -g @openai/codex@latest`, **feche e reabra o terminal** e cole de
-> novo a partir do `cd`. Se o erro continuar, confira com `codex --version` se o número mudou
-> (um Codex antigo instalado por outro caminho, como o Homebrew, pode estar na frente). Para
-> não travar, abra só com `codex -c model_reasoning_effort=high` — sem o `-m gpt-6-sol` — e, se o
-> mesmo erro aparecer, digite `/model` dentro do Codex e escolha um dos modelos da lista.
+> **O Codex abriu com `The '...' model is not supported when using Codex with a ChatGPT account`?**
+> Quase sempre é o Codex instalado no seu computador numa versão antiga, que ainda não conhece o
+> modelo padrão atual. Atualize com `npm install -g @openai/codex@latest`, **feche e reabra o
+> terminal** e cole de novo a partir do `cd`. Se o erro continuar, confira com `codex --version`
+> se o número mudou (um Codex antigo instalado por outro caminho, como o Homebrew, pode estar
+> na frente). Se o mesmo erro aparecer, digite `/model` dentro do Codex e escolha um dos
+> modelos da lista.
 >
 > **Instalou e o terminal ainda diz `'claude'` (ou `'codex'`) `não é reconhecido`?** É o PATH antigo da
 > sessão: **feche e reabra o terminal**, e cole a partir do `cd`. Atalho pra destravar na
@@ -76,8 +76,11 @@ A IA abre automaticamente **dentro da pasta clonada** e conduz o setup por você
 
 - ✅ Agente respondendo em tempo real no WhatsApp
 - ✅ IA treinada com seu conteúdo (BANT methodology)
+- ✅ **Prompts prontos por nicho:** clínica, estética, delivery, imobiliária e loja
+- ✅ **Agenda para clínica e estética:** a IA pega nome, procedimento, dia e hora e registra o agendamento
+- ✅ **Áudio vira texto** (opcional, ligado no setup): o cliente manda áudio e o agente responde
 - ✅ Histórico de conversas salvo localmente
-- ✅ Lead recebe checkout quando está pronto
+- ✅ Lead recebe checkout quando está pronto (produtos digitais)
 - ✅ Sem servidor complicado — tudo local + Evolution API
 
 ## 🏗️ Arquitetura
@@ -86,7 +89,7 @@ A IA abre automaticamente **dentro da pasta clonada** e conduz o setup por você
 - **Evolution API** — Conexão com WhatsApp (open-source, gratuito)
 - **SQLite** — histórico de conversas do agente (a Evolution API usa Postgres próprio, criado automaticamente no Docker)
 - **Python 3.9+** — Lógica do agente
-- **Multi-IA** — OpenAI, Gemini ou Anthropic
+- **Multi-IA** — OpenAI (`gpt-5.4-mini`), Google Gemini (`gemini-2.5-flash`) ou Anthropic (`claude-opus-4-6`)
 
 ### Fluxo
 
@@ -118,7 +121,8 @@ agente-ia-vendas/
 │   ├── install_evolution.py           ← Instala Evolution API
 │   ├── connect_whatsapp.py            ← Conecta WhatsApp via QR Code
 │   ├── test_api.py                    ← Testa chave de IA
-│   └── test_agent.py                  ← Simula conversa
+│   ├── test_agent.py                  ← Simula conversa
+│   └── nichos.py                      ← Lista nichos e gera o prompt do seu negócio
 │
 ├── templates/
 │   ├── whatsapp/
@@ -126,11 +130,20 @@ agente-ia-vendas/
 │   │   ├── watcher_template.py        ← Watcher (polling messages.json)
 │   │   └── launchagent_template.plist ← Auto-restart macOS
 │   │
+│   ├── nichos/
+│   │   ├── nichos.json                ← Catálogo: nichos e perguntas de cada um
+│   │   └── *.md                       ← Prompt de cada nicho (clinica, estetica, delivery, imobiliaria, loja)
+│   │
 │   └── shared/
 │       ├── agent_core_template.py     ← Lógica IA (reutilizável)
-│       └── sessions_template.py       ← SQLite operations
+│       ├── sessions_template.py       ← SQLite operations
+│       ├── agenda_template.py         ← Registro de agendamentos (CSV)
+│       └── audio_template.py          ← Transcrição de áudio (opcional)
+│
+├── tests/                             ← Testes (python3 -m unittest discover -s tests)
 │
 └── docs/
+    ├── nichos-agenda-audio.md         ← Nichos, agenda e áudio
     ├── prerequisitos.md               ← Requisitos por SO
     └── guia.html                      ← Guia visual do setup
 ```
@@ -148,6 +161,29 @@ Depois de conversa consultiva (BANT):
 > [LINK_DE_COMPRA]"
 
 Tudo automático, integrado com WhatsApp. ✨
+
+## 🧩 Nichos, agenda e áudio
+
+No setup o agente pergunta o tipo do seu negócio e já monta o prompt certo:
+
+| Nicho | O que o agente faz |
+|---|---|
+| Clínica ou consultório | Atende, tira dúvidas e **agenda** (nome, procedimento, dia e hora) |
+| Estética, salão, barbearia | Atende e **agenda** o serviço |
+| Delivery ou restaurante | Monta o pedido (itens, endereço, pagamento) e passa o resumo para a equipe finalizar |
+| Imobiliária ou corretor | Qualifica o interessado (compra ou aluguel, região, valor, prazo) e entrega o perfil pronto ao corretor |
+| Loja ou comércio | Ajuda a escolher o produto, trata objeções e passa o pedido fechado para a equipe |
+
+```bash
+python3 setup/nichos.py listar              # nichos disponíveis (no Windows: python)
+python3 setup/nichos.py campos clinica      # perguntas que o setup faz
+python3 ~/meu-agente/agenda_template.py --listar   # ver os agendamentos
+```
+
+Nos nichos com agenda, cada confirmação vira uma linha em `~/meu-agente/agendamentos.csv`
+(abre no Excel e no Google Planilhas; dá para trocar o local no setup). A transcrição de
+áudio é opcional, usa a mesma chave de IA do agente (OpenAI ou Gemini) e o áudio entra na
+conversa como texto. Detalhes em [docs/nichos-agenda-audio.md](docs/nichos-agenda-audio.md).
 
 ## 🔐 Segurança
 
@@ -170,6 +206,7 @@ Para rodas 24/7:
 
 ## 📚 Documentação
 
+- [Nichos, agenda e áudio](docs/nichos-agenda-audio.md)
 - [Pré-requisitos por SO](docs/prerequisitos.md)
 - [Guia visual do setup](docs/guia.html)
 

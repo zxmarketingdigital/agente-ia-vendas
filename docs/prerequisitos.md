@@ -52,9 +52,9 @@ node --version    # precisa ser 22 ou maior para o Claude Code
 | **Claude Code** — recomendada | `npm install -g @anthropic-ai/claude-code` | 22+ | Exige assinatura Claude Pro (~US$20/mês) |
 | **Codex** | `npm install -g @openai/codex` | 20+ | Grátis por tempo limitado |
 
-> 🧠 **Instale com o modelo mais forte, no nível alto:** abra a IA com
-> `claude --model opus --effort high` (Opus) ou `codex -m gpt-6-sol -c model_reasoning_effort=high` (GPT-6-Sol).
-> Modelo menor erra mais durante a instalação e deixa bug no agente.
+> 🧠 **Instale no esforço alto:** abra a IA com
+> `claude --model opus --effort high` (Opus) ou `codex -c model_reasoning_effort=high` (modelo padrão do Codex).
+> Esforço baixo erra mais durante a instalação e deixa bug no agente.
 
 > 🔴 **Claude Code precisa da assinatura Pro, não de créditos de API.** São coisas
 > diferentes — você não precisa comprar crédito no console da Anthropic para instalar o

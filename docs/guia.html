@@ -829,7 +829,7 @@ footer span { color: var(--accent-purple); }
 <section>
   <div class="section-badge"><div class="badge">Visão Geral</div></div>
   <h2 class="section-title">Como funciona o setup</h2>
-  <p class="section-sub">A IA de terminal que você escolher conduz uma conversa guiada — ela instala, configura e testa tudo enquanto você responde perguntas simples. O roteiro é o mesmo nas duas: <strong>Claude Code</strong> ou <strong>Codex</strong>. Instale sempre com o modelo mais forte, no nível alto: <strong>Opus</strong> no Claude Code ou <strong>GPT-6-Sol</strong> no Codex.</p>
+  <p class="section-sub">A IA de terminal que você escolher conduz uma conversa guiada — ela instala, configura e testa tudo enquanto você responde perguntas simples. O roteiro é o mesmo nas duas: <strong>Claude Code</strong> ou <strong>Codex</strong>. Instale sempre no esforço alto: <strong>Opus</strong> com esforço <strong>High</strong> no Claude Code, ou o modelo padrão do Codex com esforço <strong>High</strong>.</p>
 
   <div class="flow">
     <div class="flow-step"><span class="flow-icon">📋</span><span class="flow-name">1 comando<br>no terminal</span></div>
@@ -896,7 +896,7 @@ footer span { color: var(--accent-purple); }
       <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">npm install -g <span class="t-highlight">@openai/codex</span></span></span>
       <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">git clone <span class="t-url">https://github.com/zxmarketingdigital/agente-ia-vendas.git</span></span></span>
       <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">cd agente-ia-vendas</span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd"><span class="t-highlight">codex -m gpt-6-sol -c model_reasoning_effort=high</span></span></span>
+      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd"><span class="t-highlight">codex -c model_reasoning_effort=high</span></span></span>
     </div>
   </div>
 
@@ -1144,7 +1144,7 @@ footer span { color: var(--accent-purple); }
   <table class="data-table">
     <tr><th>Provedor</th><th>Onde pegar a API key</th></tr>
     <tr><td>OpenAI</td><td>platform.openai.com/api-keys</td></tr>
-    <tr><td>Google Gemini</td><td>aistudio.google.com/apikey — a chave certa começa com <code>AIzaSy</code>. Não use o Gemini CLI nem o Cloud Console (geram um token <code>AQ.</code>, que não funciona aqui)</td></tr>
+    <tr><td>Google Gemini</td><td>aistudio.google.com/apikey — clique em <em>Create API key</em>. A chave nova do AI Studio começa com <code>AQ.</code> e funciona aqui; se uma chave antiga (<code>AIzaSy</code>) for recusada no teste, crie uma nova. Não precisa do Gemini CLI nem do Cloud Console</td></tr>
     <tr><td>Anthropic</td><td>console.anthropic.com</td></tr>
   </table>
 
@@ -1154,12 +1154,12 @@ footer span { color: var(--accent-purple); }
 
   <table class="data-table">
     <tr><th>Etapa</th><th>O que a IA faz por você</th><th>Tempo</th></tr>
-    <tr><td>0. As 4 linhas</td><td>Instala a IA (<code>npm install -g</code>) + git clone + cd + abre a IA (<code>claude --model opus --effort high</code> ou <code>codex -m gpt-6-sol -c model_reasoning_effort=high</code>) — o único bloco manual de todo o processo</td><td>2 min</td></tr>
+    <tr><td>0. As 4 linhas</td><td>Instala a IA (<code>npm install -g</code>) + git clone + cd + abre a IA (<code>claude --model opus --effort high</code> ou <code>codex -c model_reasoning_effort=high</code>) — o único bloco manual de todo o processo</td><td>2 min</td></tr>
     <tr><td>1. Pré-requisitos</td><td>Verifica Python, Node, Docker e Git automaticamente</td><td>30s</td></tr>
     <tr><td>2. Evolution API</td><td>Instala e sobe via Docker (pula se já estiver rodando)</td><td>3–5 min</td></tr>
     <tr><td>3. WhatsApp</td><td>Gera QR Code — você só escaneia com o celular</td><td>2 min</td></tr>
     <tr><td>4. API de IA</td><td>Você escolhe A/B/C e cola a key — a IA testa automaticamente</td><td>1 min</td></tr>
-    <tr><td>5. Produto</td><td>A IA pergunta sobre o produto e gera o prompt BANT personalizado</td><td>2 min</td></tr>
+    <tr><td>5. Produto</td><td>A IA pergunta o tipo de negócio (clínica, estética, delivery, imobiliária, loja ou produto digital) e gera o prompt pronto do seu nicho, ou o prompt BANT personalizado. Pergunta também se você quer transcrição de áudio</td><td>2 min</td></tr>
     <tr><td>6. Ativar</td><td>Gera os arquivos, inicia o watcher, entrega o link de divulgação</td><td>1 min</td></tr>
   </table>
 </section>
@@ -1229,6 +1229,8 @@ footer span { color: var(--accent-purple); }
         <li>Setup 100% conversacional</li>
         <li>Agente no WhatsApp</li>
         <li>3 provedores de IA</li>
+        <li>Prompts por nicho e agenda (clínica e estética)</li>
+        <li>Transcrição de áudio opcional</li>
         <li>Sessões SQLite locais</li>
         <li>Auto-start no macOS</li>
       </ul>

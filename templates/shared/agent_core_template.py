@@ -11,6 +11,7 @@ Substitua {{placeholders}} com dados do usuário durante setup.
 import json
 import urllib.request
 import urllib.error
+from datetime import datetime
 
 # Configurações ({{placeholders}} preenchidos durante setup)
 AI_PROVIDER = "{{AI_PROVIDER}}"          # "openai" | "gemini" | "anthropic"
@@ -22,6 +23,31 @@ SYSTEM_PROMPT = """{{SYSTEM_PROMPT}}"""  # Prompt BANT gerado automaticamente
 
 # Constantes
 SESSION_TTL = 1800  # 30 minutos
+
+_DIAS_SEMANA = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+                "sexta-feira", "sábado", "domingo"]
+
+
+def system_prompt(agora: datetime = None) -> str:
+    """
+    SYSTEM_PROMPT que vai para a IA. Nos prompts com agendamento (nichos clínica
+    e estética) acrescenta a data e a hora de agora: sem isso a IA não sabe
+    converter "amanhã" ou "sexta" em uma data real.
+    """
+    if "[[AGENDAR" not in SYSTEM_PROMPT:
+        return SYSTEM_PROMPT
+    agora = agora or datetime.now()
+    return (
+        f"{SYSTEM_PROMPT}\n\nData e hora atuais: {agora.strftime('%d/%m/%Y %H:%M')} "
+        f"({_DIAS_SEMANA[agora.weekday()]})."
+    )
+
+
+def checkout_enabled() -> bool:
+    """False quando CHECKOUT_LINK está vazio: os nichos (clínica, delivery...) deixam o
+    link dentro do prompt e desligam o envio automático de checkout."""
+    link = CHECKOUT_LINK.strip()
+    return bool(link) and not link.startswith("{{")
 
 
 def call_ai(messages: list, max_tokens: int = 512) -> str:
@@ -52,7 +78,7 @@ def call_openai(messages: list, max_tokens: int) -> str:
 
     data = {
         "model": AI_MODEL,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
+        "messages": [{"role": "system", "content": system_prompt()}] + messages,
         "max_completion_tokens": max_tokens,  # NÃO usar max_tokens com gpt-5.4-mini!
         "temperature": 0.7
     }
@@ -83,7 +109,7 @@ def call_gemini(messages: list, max_tokens: int) -> str:
 
     data = {
         "model": AI_MODEL,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
+        "messages": [{"role": "system", "content": system_prompt()}] + messages,
         "max_completion_tokens": max_tokens,
         "temperature": 0.7
     }
@@ -112,7 +138,7 @@ def call_anthropic(messages: list, max_tokens: int) -> str:
     data = {
         "model": AI_MODEL,
         "max_tokens": max_tokens,
-        "system": SYSTEM_PROMPT,
+        "system": system_prompt(),
         "messages": messages
     }
 

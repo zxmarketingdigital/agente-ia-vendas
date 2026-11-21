@@ -6,8 +6,9 @@ Responsabilidades:
 1. Detectar trigger phrase em mensagens
 2. Carregar/gerenciar sessão de conversa
 3. Chamar IA para resposta
-4. Detectar intenção de compra e enviar checkout
+4. Detectar intenção de compra e enviar checkout (desligado nos nichos: CHECKOUT_LINK vazio)
 5. Salvar conversa em SQLite
+6. Registrar agendamento quando a IA confirma um (nichos clínica e estética)
 
 Use como: python3 agent.py --test
           python3 agent.py --chat PHONE
@@ -16,6 +17,7 @@ Use como: python3 agent.py --test
 
 import sys
 import json
+import logging
 import urllib.request
 import urllib.error
 from pathlib import Path
@@ -23,8 +25,11 @@ from datetime import datetime
 
 # Carregar templates compartilhados
 sys.path.insert(0, str(Path(__file__).parent.parent / "shared"))
-from agent_core_template import call_ai, is_purchase_intent, format_checkout_message, SYSTEM_PROMPT, CHECKOUT_LINK
+from agent_core_template import call_ai, is_purchase_intent, format_checkout_message, checkout_enabled, SYSTEM_PROMPT, CHECKOUT_LINK
 from sessions_template import init_db, load_session, save_session, create_lead, add_message, mark_checkout_sent
+from agenda_template import extract_agendamento, registrar_agendamento
+
+logger = logging.getLogger(__name__)
 
 # Configurações de trigger ({{placeholders}} preenchidos durante setup)
 CHECKOUT_LINK = "{{CHECKOUT_LINK}}"
@@ -55,6 +60,16 @@ def is_trigger(text: str) -> bool:
     return False
 
 
+def lead_id_for(phone: str) -> str:
+    """Mesmo id que create_lead() gera para o WhatsApp."""
+    return f"whatsapp_{phone}"
+
+
+def has_active_session(phone: str) -> bool:
+    """True se o lead já está numa conversa em andamento (sessão de 30 min)."""
+    return bool(load_session(lead_id_for(phone)))
+
+
 def handle_message(phone: str, sender_name: str, text: str) -> str:
     """
     Processa mensagem e retorna resposta do agente.
@@ -65,11 +80,12 @@ def handle_message(phone: str, sender_name: str, text: str) -> str:
         text: Conteúdo da mensagem
 
     Returns:
-        Resposta do agente (ou None se não é trigger)
+        Resposta do agente (ou None se não é trigger e não há conversa em andamento)
     """
 
-    # 1. Verificar trigger
-    if not is_trigger(text):
+    # 1. Verificar trigger. Conversa já em andamento continua sem precisar repetir
+    #    a frase de entrada (o agendamento e o pedido levam várias mensagens).
+    if not is_trigger(text) and not has_active_session(phone):
         return None
 
     # 2. Criar/carregar lead
@@ -84,17 +100,32 @@ def handle_message(phone: str, sender_name: str, text: str) -> str:
     add_message(lead_id, "user", text)
 
     # 5. Chamar IA
-    response = call_ai(messages)
+    raw_response = call_ai(messages)
 
-    # 6. Adicionar resposta do agente
-    messages.append({"role": "assistant", "content": response})
+    # 6. Tirar da resposta o marcador de agendamento (o lead nunca o vê).
+    #    A sessão guarda a resposta original, para a IA saber que já agendou.
+    response, agendamento = extract_agendamento(raw_response)
+    messages.append({"role": "assistant", "content": raw_response})
     add_message(lead_id, "assistant", response)
 
     # 7. Salvar sessão
     save_session(lead_id, messages)
 
-    # 8. Verificar intenção de compra
-    if is_purchase_intent(text, messages) and len(messages) >= 4:
+    # 8. Registrar o agendamento confirmado
+    if agendamento:
+        try:
+            status = registrar_agendamento(phone, agendamento)
+            nivel = logger.info if status != "revisar" else logger.warning
+            nivel(f"📅 Agendamento {status}: {agendamento['nome']} — "
+                  f"{agendamento['data']} {agendamento['horario']}")
+        except Exception as e:  # disco, permissão, arquivo estranho: o cliente nunca fica sem resposta
+            logger.error(f"❌ Não consegui gravar o agendamento de {phone}: {e} | dados: {agendamento}")
+            response += "\n\nPra garantir, nossa equipe vai confirmar seu horário por aqui, combinado?"
+        if not response:
+            response = "Agendamento confirmado! Se precisar mudar algo, é só avisar por aqui."
+
+    # 9. Verificar intenção de compra (só quando há link de checkout configurado)
+    if checkout_enabled() and is_purchase_intent(text, messages) and len(messages) >= 4:
         response += f"\n\n{format_checkout_message()}"
         mark_checkout_sent(lead_id)
 
