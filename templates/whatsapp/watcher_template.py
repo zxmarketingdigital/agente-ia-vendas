@@ -14,6 +14,7 @@ Execução:
 """
 
 import json
+import os
 import time
 import logging
 import sys
@@ -42,6 +43,18 @@ EVOLUTION_URL = "http://localhost:8080"
 EVOLUTION_API_KEY = "{{EVOLUTION_API_KEY}}"
 INSTANCE_NAME = "meu-agente"
 POLL_INTERVAL = 3  # segundos
+
+def _env_int(nome: str, padrao: int) -> int:
+    try:
+        v = int(os.environ.get(nome, "") or padrao)
+    except ValueError:
+        return padrao
+    return v if v > 0 else padrao
+
+
+# Áudios transcritos por ciclo: cada transcrição pode levar até o timeout do provedor,
+# e o loop é único. O que passar do limite fica para o próximo ciclo (não é descartado).
+MAX_AUDIOS_POR_CICLO = _env_int("AGENTE_MAX_AUDIOS_POR_CICLO", 2)
 
 MSG_AUDIO_FALHOU = "Não consegui ouvir seu áudio agora 😕 Pode me mandar por escrito?"
 
@@ -178,7 +191,9 @@ def save_state(state: dict):
     # Manter apenas os últimos 500 IDs para não crescer indefinidamente
     if len(state["seen_ids"]) > 500:
         state["seen_ids"] = state["seen_ids"][-500:]
-    STATE_FILE.write_text(json.dumps(state, indent=2))
+    tmp = STATE_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, indent=2))
+    os.replace(tmp, STATE_FILE)  # troca atômica: queda no meio da gravação não corrompe o estado
 
 
 # ── Loop principal ────────────────────────────────────────────────────────────
@@ -189,6 +204,7 @@ def watch():
     state = load_state()
 
     while True:
+        audios_no_ciclo = 0
         try:
             messages = fetch_messages(count=20)
 
@@ -203,6 +219,11 @@ def watch():
                 msg_id = msg_data["id"]
                 if msg_id in state["seen_ids"]:
                     continue
+
+                if not msg_data.get("text"):  # áudio: respeita o limite do ciclo, sem marcar como visto
+                    if audios_no_ciclo >= MAX_AUDIOS_POR_CICLO:
+                        continue
+                    audios_no_ciclo += 1
 
                 state["seen_ids"].append(msg_id)
                 save_state(state)  # já gravado: um reinício não reprocessa nem duplica a resposta

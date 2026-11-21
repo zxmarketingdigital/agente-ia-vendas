@@ -36,7 +36,11 @@ DRIVER = textwrap.dedent('''
 
     lote = {"i": 0}
     def fetch(count=20):
-        i = lote["i"]; lote["i"] += 1
+        i = lote["i"]
+        if cen.get("lote_unico"):  # tudo no mesmo ciclo do watcher
+            lote["i"] = len(mensagens)
+            return mensagens if i == 0 else None
+        lote["i"] += 1
         return mensagens[i:i + 1] if i < len(mensagens) else None
 
     def evolution(endpoint, method="GET", data=None):
@@ -107,6 +111,15 @@ class FluxoWatcherTest(unittest.TestCase):
         self.assertIn("Maria Souza", conteudo)
         self.assertIn("25/11/2026", conteudo)
         self.assertIn("5585999990000", conteudo)
+
+    def test_limite_de_audios_por_ciclo_adia_o_excedente(self):
+        res, _ = self.rodar({
+            "lote_unico": True,
+            "mensagens": [{"tipo": "audio", "id": f"A{i}"} for i in range(5)],
+            "transcricao": "Olá clínica, oi", "respostas_ia": ["r1", "r2"],
+        })
+        self.assertEqual(len(res["evolution"]), 2)  # padrão: 2 por ciclo; o resto espera o próximo
+        self.assertEqual(len(res["enviados"]), 2)
 
     def test_audio_desligado_e_ignorado_como_antes(self):
         res, agenda = self.rodar({
