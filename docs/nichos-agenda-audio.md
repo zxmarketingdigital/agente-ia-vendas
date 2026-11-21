@@ -63,6 +63,7 @@ Quando ligada, o áudio que o cliente envia é baixado da Evolution API, transcr
 - **Limites:** áudio de até 10 MB, tempo máximo de 60 s por transcrição. Ajustáveis por variável de ambiente: `AGENTE_MAX_AUDIO_BYTES`, `AGENTE_TRANSCRIBE_TIMEOUT` e `AGENTE_TRANSCRIBE_MODEL` (OpenAI). Valor inválido ou zero volta ao padrão.
 - **Se falhar:** o log mostra o motivo e, se o cliente já estava numa conversa, o agente pede que ele mande por escrito.
 - **Custo:** centavos por áudio, cobrados na sua conta do provedor de IA.
+- **Privacidade:** com a transcrição ligada, o áudio de qualquer pessoa que escreva para o número conectado (não só de clientes em conversa) é enviado ao provedor de IA escolhido (OpenAI ou Google) para ser transcrito. Se o número também é pessoal, deixe desligada.
 
 ## Testes
 

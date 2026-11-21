@@ -158,7 +158,8 @@ Só pergunte se o provedor da Etapa 4 for **OpenAI** ou **Gemini**:
 
 > "Seus clientes costumam mandar áudio no WhatsApp? Posso ligar a transcrição: o agente
 > ouve o áudio, transforma em texto e responde normalmente. Usa a mesma chave de IA que você
-> já configurou (custo de centavos por áudio). Quer ligar? (sim/não)"
+> já configurou (custo de centavos por áudio). Atenção: o áudio de qualquer pessoa que mandar
+> áudio para este número é enviado ao provedor de IA para ser transcrito. Quer ligar? (sim/não)"
 
 - **Sim** → `{{AUDIO_TRANSCRIPTION}}` = `on`
 - **Não**, ou provedor Anthropic (avise que ele não transcreve áudio) → `{{AUDIO_TRANSCRIPTION}}` = `off`
