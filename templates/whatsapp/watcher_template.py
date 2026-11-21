@@ -172,7 +172,11 @@ def extract_message_data(msg) -> dict:
 
 def transcribe_message_audio(msg_data: dict) -> str:
     """Baixa o áudio da Evolution API e transcreve. Retorna "" se falhar."""
-    return audio_template.transcribe_from_evolution(evolution_request, INSTANCE_NAME, msg_data)
+    try:
+        return audio_template.transcribe_from_evolution(evolution_request, INSTANCE_NAME, msg_data)
+    except Exception as e:  # nunca derruba o ciclo nem deixa o lead sem a mensagem de fallback
+        logger.warning(f"🎤 Áudio não transcrito ({type(e).__name__}): {e}")
+        return ""
 
 
 # ── State ─────────────────────────────────────────────────────────────────────

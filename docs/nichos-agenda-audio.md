@@ -60,7 +60,7 @@ Quando ligada, o áudio que o cliente envia é baixado da Evolution API, transcr
 | Anthropic | não (a API não transcreve áudio); o áudio segue sendo ignorado |
 
 - **Ligar ou desligar:** pergunta do setup (Etapa 5.1). Desligada, o áudio é ignorado, como sempre foi.
-- **Limites:** áudio de até 10 MB, tempo máximo de 60 s por operação de rede (download e envio ao provedor contam separados), no máximo 2 áudios por ciclo de 3 s (`AGENTE_MAX_AUDIOS_POR_CICLO`); o excedente é transcrito no ciclo seguinte. Ajustáveis por variável de ambiente: `AGENTE_MAX_AUDIO_BYTES`, `AGENTE_TRANSCRIBE_TIMEOUT` e `AGENTE_TRANSCRIBE_MODEL` (OpenAI). Valor inválido ou zero volta ao padrão.
+- **Limites:** áudio de até 10 MB, tempo máximo de 60 s por operação de rede (download e envio ao provedor contam separados), no máximo 2 áudios por ciclo de 3 s (`AGENTE_MAX_AUDIOS_POR_CICLO`); o excedente é transcrito no ciclo seguinte. A transcrição é feita em sequência: enquanto um áudio é transcrito, as outras mensagens esperam (segundos no normal; mais se o provedor estiver lento). Por isso mantenha `AGENTE_MAX_AUDIOS_POR_CICLO` baixo. Ajustáveis por variável de ambiente: `AGENTE_MAX_AUDIO_BYTES`, `AGENTE_TRANSCRIBE_TIMEOUT` e `AGENTE_TRANSCRIBE_MODEL` (OpenAI). Valor inválido ou zero volta ao padrão.
 - **Se falhar:** o log mostra o motivo e, se o cliente já estava numa conversa, o agente pede que ele mande por escrito.
 - **Custo:** centavos por áudio, cobrados na sua conta do provedor de IA.
 - **Privacidade:** com a transcrição ligada, o áudio de qualquer pessoa que escreva para o número conectado (não só de clientes em conversa) é enviado ao provedor de IA escolhido (OpenAI ou Google) para ser transcrito. Se o número também é pessoal, deixe desligada.
