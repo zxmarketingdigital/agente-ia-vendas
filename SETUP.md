@@ -239,13 +239,46 @@ Mostre ao usuário apenas: "✅ Criei os arquivos com as configurações do seu 
 **Execute:** `python3 setup/test_agent.py`
 
 Se passar:
-1. Inicie o watcher: `python3 ~/meu-agente/watcher.py &`
+1. Inicie o watcher: `python3 ~/meu-agente/watcher.py &` (macOS/Linux). No Windows, pule este
+   comando: o supervisor do passo 3 já inicia o watcher.
 2. Confirme que está rodando
-3. Configure auto-start no macOS. Leia `templates/whatsapp/launchagent_template.plist`, substitua `{{HOME}}` pelo diretório home do usuário (rode `echo $HOME` para obter) e salve o resultado:
+3. Configure o auto-start — o mecanismo varia por sistema operacional:
+
+   **macOS:** leia `templates/whatsapp/launchagent_template.plist`, substitua `{{HOME}}` pelo
+   diretório home do usuário (rode `echo $HOME` para obter) e salve o resultado:
    ```bash
    # depois de substituir {{HOME}} e salvar em ~/Library/LaunchAgents/com.meuagente.watcher.plist:
    launchctl load ~/Library/LaunchAgents/com.meuagente.watcher.plist
    ```
+
+   **Windows:** o script `templates/whatsapp/watcher_supervisor_template.ps1` não tem placeholder:
+   copie-o como está. Ele espera o Docker Desktop subir (até 15 minutos depois do logon, abrindo o
+   Docker Desktop se estiver fechado), sobe o Evolution API e mantém o `watcher.py` rodando,
+   religando se cair. Rode no **PowerShell** (sem precisar de administrador), da pasta do setup:
+   ```powershell
+   $dest = Join-Path $env:USERPROFILE 'meu-agente\watcher_supervisor.ps1'
+   Copy-Item 'templates\whatsapp\watcher_supervisor_template.ps1' $dest -Force
+   $arg = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dest`""
+   $registrada = $false
+   try {
+     $action   = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
+     $trigger  = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
+     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero)
+     Register-ScheduledTask -TaskName 'MeuAgenteWatcher' -Action $action -Trigger $trigger -Settings $settings -Force -ErrorAction Stop | Out-Null
+     $registrada = $true
+   } catch {
+     # Sem permissão para registrar a tarefa: usa a pasta Inicializar do Windows (também dispara ao fazer logon)
+     $startup = [Environment]::GetFolderPath('Startup')
+     Set-Content -Path (Join-Path $startup 'MeuAgenteWatcher.cmd') -Value "@echo off`r`nstart `"`" /min powershell.exe $arg" -Encoding Oem
+   }
+   if ($registrada) { Start-ScheduledTask -TaskName 'MeuAgenteWatcher' }
+   else { Start-Process -FilePath 'powershell.exe' -ArgumentList $arg -WindowStyle Hidden }
+   ```
+   (`-ExecutionTimeLimit ([TimeSpan]::Zero)` é importante: sem ele o Windows encerra a tarefa
+   depois de 72 horas.) Confirme que está rodando em `%USERPROFILE%\meu-agente\watcher-supervisor.log`
+   (deve aparecer "Evolution API verificado/iniciado" e "Iniciando watcher.py") e que o
+   `watcher.log` da mesma pasta recebe linhas novas. O teste definitivo é reiniciar o computador e
+   conferir que o watcher volta sozinho.
 
 ---
 

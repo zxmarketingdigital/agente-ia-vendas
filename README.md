@@ -128,7 +128,8 @@ agente-ia-vendas/
 │   ├── whatsapp/
 │   │   ├── agent_template.py          ← Agente WhatsApp ({{placeholders}})
 │   │   ├── watcher_template.py        ← Watcher (polling messages.json)
-│   │   └── launchagent_template.plist ← Auto-restart macOS
+│   │   ├── launchagent_template.plist ← Auto-restart macOS
+│   │   └── watcher_supervisor_template.ps1 ← Auto-start e auto-restart Windows
 │   │
 │   ├── nichos/
 │   │   ├── nichos.json                ← Catálogo: nichos e perguntas de cada um
@@ -196,6 +197,7 @@ conversa como texto. Detalhes em [docs/nichos-agenda-audio.md](docs/nichos-agend
 
 Para rodas 24/7:
 - **macOS/Linux:** LaunchAgent automático roda na inicialização
+- **Windows:** o supervisor (`watcher_supervisor_template.ps1`) sobe o watcher ao fazer logon, esperando o Docker Desktop
 - **VPS:** Docker Compose em qualquer servidor
 - **Docker:** o `docker-compose.yml` da Evolution é gerado pelo `setup/install_evolution.py`
 
