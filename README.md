@@ -81,7 +81,7 @@ A IA abre automaticamente **dentro da pasta clonada** e conduz o setup por você
 - ✅ **Áudio vira texto** (opcional, ligado no setup): o cliente manda áudio e o agente responde
 - ✅ Histórico de conversas salvo localmente
 - ✅ Lead recebe checkout quando está pronto (produtos digitais)
-- ✅ Sem servidor complicado — tudo local + Evolution API
+- ✅ Sem servidor para contratar: o agente e a Evolution API rodam no seu computador (as respostas vêm do provedor de IA que você escolher)
 
 ## 🏗️ Arquitetura
 
@@ -188,7 +188,8 @@ conversa como texto. Detalhes em [docs/nichos-agenda-audio.md](docs/nichos-agend
 
 ## 🔐 Segurança
 
-- **Sem dados na nuvem** — tudo local (Evolution API + SQLite)
+- **O que fica no seu computador:** o histórico das conversas (SQLite) e o banco da Evolution API (Postgres no Docker)
+- **O que sai do seu computador:** para a IA responder, o texto das conversas é enviado ao provedor que você escolheu (OpenAI, Google Gemini ou Anthropic). Com a transcrição de áudio ligada, o áudio também vai para a OpenAI ou o Google
 - **Sem credenciais no código** — usa `.env`
 - **Sessões com TTL** — conversas expiram após 30 min de inatividade
 - **Open source** — veja exatamente o que funciona
