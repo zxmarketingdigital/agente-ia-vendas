@@ -26,16 +26,22 @@ o usuário está na pasta errada (veja o Passo A).
 - **Não encontrou** → **PARE.** Você está fora da pasta do produto. Não crie arquivos e não
   instale nada. Mostre esta mensagem:
 
-  > "Opa — parece que não estamos na pasta certa. Antes de continuar, digite `/exit` e
-  > aperte Enter pra fechar. Depois cole isto no terminal:
+  > "Opa, parece que não estamos na pasta certa. É rápido de resolver, tudo pelo aplicativo:
+  >
+  > **Já baixou o agente antes?** Abra uma conversa nova no aplicativo, selecione a pasta onde ele está
+  > e escreva `INICIAR SETUP`.
+  >
+  > **Ainda não baixou?** Crie uma pasta nova e vazia no seu computador (por exemplo,
+  > `agente-de-vendas`), abra uma conversa nova no aplicativo, selecione essa pasta e envie esta frase:
   >
   > ```
-  > git clone https://github.com/zxmarketingdigital/agente-ia-vendas.git
-  > cd agente-ia-vendas
-  > codex
+  > Baixa este repositório direto nesta pasta, sem criar outra pasta dentro, lê o SETUP.md dele e me avisa quando estiver pronto para começar: https://github.com/zxmarketingdigital/agente-ia-vendas
   > ```
   >
-  > Quando abrir de novo, digite `INICIAR SETUP`. Aí eu continuo daqui. 👍"
+  > Quando a IA avisar que está pronto, escreva `INICIAR SETUP`. Aí eu continuo de lá. 👍"
+
+  Se o usuário disser que usa a IA pelo terminal (por exemplo, Linux sem o aplicativo), o
+  caminho é o mesmo: abrir a IA dentro da pasta certa e enviar a mesma frase.
 
 ## Passo B — Mensagem de boas-vindas (copie exatamente)
 

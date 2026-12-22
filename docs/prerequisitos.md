@@ -189,8 +189,8 @@ python setup\check_prerequisites.py
 ```
 
 > Se aparecer `can't open file ... check_prerequisites.py`, você está fora da pasta do
-> produto. Rode `cd agente-ia-vendas` primeiro — ou refaça o clone conforme o
-> [README](../README.md).
+> produto. No aplicativo, abra uma conversa nova com a pasta do agente selecionada e
+> escreva `INICIAR SETUP`. Se ainda não baixou o agente, siga o Passo 7 da página do curso.
 
 ---
 

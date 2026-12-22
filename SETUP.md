@@ -43,19 +43,26 @@ um agente de IA respondendo no WhatsApp — sem que ele precise digitar um únic
 - **Arquivo NÃO encontrado** → **PARE.** Você está fora da pasta do produto. Não crie
   arquivos, não instale nada, não invente um agente. Mostre exatamente esta mensagem:
 
-  > "Opa — parece que não estamos na pasta certa. Antes de continuar, feche este programa
-  > (digite `/exit` e aperte Enter) e cole estas duas linhas no terminal (uma de cada vez):
+  > "Opa, parece que não estamos na pasta certa. É rápido de resolver, tudo pelo aplicativo:
+  >
+  > **Já baixou o agente antes?** Abra uma conversa nova no aplicativo, selecione a pasta onde ele está
+  > e escreva `INICIAR SETUP`.
+  >
+  > **Ainda não baixou?** Crie uma pasta nova e vazia no seu computador (por exemplo,
+  > `agente-de-vendas`), abra uma conversa nova no aplicativo, selecione essa pasta e envie esta frase:
   >
   > ```
-  > git clone https://github.com/zxmarketingdigital/agente-ia-vendas.git
-  > cd agente-ia-vendas
+  > Baixa este repositório direto nesta pasta, sem criar outra pasta dentro, lê o SETUP.md dele e me avisa quando estiver pronto para começar: https://github.com/zxmarketingdigital/agente-ia-vendas
   > ```
   >
-  > Depois abra a IA de novo aqui dentro e digite `INICIAR SETUP`. Aí eu continuo. 👍"
+  > Quando a IA avisar que está pronto, escreva `INICIAR SETUP`. Aí eu continuo de lá. 👍"
+
+  Se o usuário disser que usa a IA pelo terminal (por exemplo, Linux sem o aplicativo), o
+  caminho é o mesmo: abrir a IA dentro da pasta certa e enviar a mesma frase.
 
 Sinais de que o usuário está na pasta errada (todos já aconteceram com alunos reais):
 o diretório é `C:\WINDOWS\system32`, a pasta pessoal (`/Users/<nome>` ou `C:\Users\<nome>`),
-a Área de Trabalho, ou uma pasta vazia criada à mão.
+a Área de Trabalho, ou uma pasta vazia em que o agente ainda não foi baixado.
 
 ---
 
