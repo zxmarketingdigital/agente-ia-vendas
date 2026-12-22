@@ -16,7 +16,7 @@ import subprocess
 import sys
 import unicodedata
 
-REPO_URL = "https://github.com/zxmarketingdigital/agente-ia-vendas.git"
+REPO_URL = "https://github.com/zxmarketingdigital/agente-ia-vendas"
 
 WINDOWS = os.name == "nt"
 
@@ -102,18 +102,16 @@ def estamos_dentro_da_pasta():
         return False
 
 
-def instrucao_de_clone():
-    """Comandos de clone, uma linha por vez.
+def frase_para_baixar():
+    """Frase que o aluno envia na conversa: a IA baixa o agente, sem terminal.
 
-    Sem `&&` e sem `2>/dev/null`: no PowerShell do Windows o `&&` nao e' operador
-    valido (PS 5.1) e `/dev/null` nao existe. Tres linhas separadas funcionam em
-    bash, zsh, PowerShell e CMD — e continuam idempotentes: se o clone falhar
-    porque a pasta ja existe, o `cd` e a abertura da IA acontecem do mesmo jeito.
+    E' a mesma do Passo 7 da pagina do curso, sem acento de proposito: o console do
+    Windows pode quebrar ao imprimir. Se mudar aqui, mudar la tambem.
     """
-    return [
-        "git clone %s" % REPO_URL,
-        "cd agente-ia-vendas",
-    ]
+    return (
+        "Baixa este repositorio direto nesta pasta, sem criar outra pasta dentro, "
+        "le o SETUP.md dele e me avisa quando estiver pronto para comecar: %s" % REPO_URL
+    )
 
 
 def extrair_versao(texto):
@@ -207,10 +205,10 @@ def main():
             print("   - %s" % rel)
         print("\nIA: PARE o setup aqui. Nao crie arquivos, nao instale nada e")
         print("NUNCA construa um agente de WhatsApp do zero. Peca ao usuario para")
-        print("fechar a IA (/exit) e colar estas linhas no terminal, UMA POR VEZ:\n")
-        for linha in instrucao_de_clone():
-            print("   %s" % linha)
-        print("\nDepois abrir a IA de novo DENTRO dessa pasta e digitar INICIAR SETUP.")
+        print("criar uma pasta nova e vazia, abrir uma conversa nova no aplicativo com")
+        print("essa pasta selecionada e enviar esta frase:\n")
+        print("   %s" % frase_para_baixar())
+        print("\nQuando a IA avisar que esta pronto, escrever INICIAR SETUP.")
         sys.exit(2)
 
     if not estamos_dentro_da_pasta():
