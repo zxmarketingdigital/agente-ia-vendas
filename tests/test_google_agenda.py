@@ -41,6 +41,8 @@ CFG = {"ativo": True, "client_id": "x.apps.googleusercontent.com", "client_secre
        "horario": {str(d): [["08:00", "12:00"], ["13:00", "18:00"]] for d in range(5)}, "duracao_min": 60,
        "antecedencia_min": 120, "dias_a_frente": 14, "limite_por_cliente": 2, "whatsapp_dono": "5585988880000",
        "email": {"ativo": True, "aprovado_em": int(SEGUNDA.timestamp())}}
+# O agente inteiro roda com o relógio de verdade: a permissão do e-mail tem que ser recente
+CFG_HOJE = {**CFG, "email": {"ativo": True, "aprovado_em": int(datetime.now().timestamp())}}
 PROMPT = nichos.render_prompt("clinica", {
     "NOME_NEGOCIO": "Clínica Sorriso", "PROCEDIMENTOS": "Limpeza de pele", "HORARIO_ATENDIMENTO": "seg a sex 8h às 18h",
     "ENDERECO": "Rua A, 1", "CONVENIOS_PAGAMENTO": "PIX"})
@@ -380,6 +382,31 @@ class Falhas(Base):
         self.assertEqual(self.google.emails, [])
         self.assertNotIn("inputResponses", json.dumps(self.google.chamadas))
         self.assertIn("aprovação", self.avisos()[0])
+        self.assertIn("ficou desligado", self.avisos()[0])
+        self.assertEqual(ga.config()["email"], {"ativo": False})  # não insiste com o próximo cliente
+        self.assertEqual(ga.config()["negocio"], CFG["negocio"])
+
+    def test_permissao_vencida_nao_tenta_mandar(self):
+        self.configurar(email={"ativo": True, "aprovado_em": int(SEGUNDA.timestamp()) - 90 * 86400})
+        self.assertIn("Marcado!", self.marcar(sim="sim maria@exemplo.com"))
+        self.assertNotIn("send_message", json.dumps(self.google.chamadas))
+
+    def test_planilha_travada_guarda_na_reserva(self):
+        original, vezes = ga.registrar_agendamento, []
+        def trava(phone, dados, caminho=None):
+            vezes.append(caminho)
+            if caminho is None:
+                raise PermissionError("aberta no Excel")
+            return original(phone, dados, caminho)
+        with mock.patch.object(ga, "registrar_agendamento", trava):
+            self.assertIn("Marcado!", self.marcar())
+        self.assertIn("Maria Souza", vezes[-1].read_text(encoding="utf-8-sig"))
+        self.assertIn("agendamentos-pendentes.csv", " ".join(self.avisos()))
+
+    def test_lista_com_item_invalido_nao_libera_horario(self):
+        with mock.patch.object(ga, "chamar_ferramenta", lambda *a, **k: {"events": ["?"], "timeZone": "x"}):
+            with self.assertRaises(ga.ErroGoogle):
+                ga._ler_eventos(SEGUNDA, SEGUNDA)
 
     def test_email_incerto_nunca_repete(self):
         self.google.falhas["send_message"] = ["depois"]
@@ -421,6 +448,25 @@ class Falhas(Base):
         ga.despachar_avisos(lambda f, t: envios.append(t) or True)
         self.assertTrue(any("interrompida" in t for t in envios))
         self.assertTrue(any("90 dias" in t for t in envios))
+
+    def test_historico_tecnico_sai_em_menos_de_30_dias(self):
+        agora = int(SEGUNDA.timestamp())
+        def linha(cod, status, inicio, criado):
+            ga._sql("INSERT INTO google_agenda_reservas VALUES (?, ?, 'Maria', 'x', ?, ?, ?, 'enviado', ?)",
+                    cod, MARIA, inicio, inicio + 3600, status, criado)
+        linha("passou", "marcado", agora - 3 * 86400, agora - 5 * 86400)
+        linha("falhou", "falhou", agora + 40 * 86400, agora - 30 * 86400)
+        linha("longe", "marcado", agora + 40 * 86400, agora - 30 * 86400)
+        linha("novo", "marcado", agora + 86400, agora)
+        ga._sql("INSERT INTO google_agenda_avisos (texto, criado, enviado) VALUES ('velho', ?, 1)", agora - 30 * 86400)
+        ga.avisar("de hoje")
+        with mock.patch.dict(ga._ultima_limpeza, em=0):
+            ga.despachar_avisos(lambda f, t: True)
+        self.assertEqual([tuple(r) for r in ga._sql(
+            "SELECT codigo, email_status FROM google_agenda_reservas ORDER BY codigo")],
+            [("longe", "antigo"), ("novo", "enviado")])
+        self.assertEqual(self.avisos(), ["de hoje"])
+        self.assertLess(ga.GUARDA_DIAS + 1, 31)  # a limpeza é diária: no pior caso, 30 dias
 
     def test_log_sem_dado_pessoal_nem_segredo(self):
         self.google.falhas["create_event"] = ["rede"]
@@ -504,7 +550,7 @@ class Instalador(unittest.TestCase):
         if os.name == "posix":
             self.assertEqual(cfg.stat().st_mode & 0o777, 0o600)
         self.assertEqual(self.configura()[0], 0)
-        codigo, saida = self.roda("testar", "--email", "dono@exemplo.com")
+        codigo, saida = self.roda("testar", "--email", "outra@exemplo.com")
         self.assertEqual(codigo, 0, saida)
         self.assertIn("Sempre permitir esta ferramenta", self.tela)
         self.assertEqual(len(self.google.emails), 1)
@@ -519,20 +565,144 @@ class Instalador(unittest.TestCase):
         self.assertEqual(self.google.revogados, ["renova-falso"])
         self.assertFalse(cfg.exists() or (self.pasta / instalador.MODULO).exists())
 
-    def test_permitir_uma_vez_nao_liga_o_email(self):
-        self.google.aprovacao = {"send_message"}
-        self.escolha = "0"
+    def pronto(self, escolha="1"):
+        self.google.aprovacao, self.escolha = {"send_message"}, escolha
         self.roda("conectar")
         self.configura()
-        _, saida = self.roda("testar", "--so-email", "--email", "dono@exemplo.com")
-        self.assertIn("DESLIGADO", saida)
-        self.assertFalse(json.loads((self.pasta / "google-agenda.json").read_text())["email"]["ativo"])
-        self.escolha = "2"  # negar também não liga
+
+    def testa_email(self, para="outra@exemplo.com"):
+        return self.roda("testar", "--so-email", "--email", para)
+
+    def email(self):
+        return json.loads((self.pasta / "google-agenda.json").read_text(encoding="utf-8"))["email"]
+
+    def test_so_sempre_permitir_a_ferramenta_liga_o_email(self):
+        self.pronto()
+        for escolha in ("0", "3"):  # uma vez; sempre, só para este destinatário
+            self.escolha = escolha
+            codigo, saida = self.testa_email()
+            self.assertEqual(codigo, 0, saida)
+            self.assertIn("DESLIGADO", saida)
+            self.assertEqual(self.email(), {"ativo": False})
+        # O destinatário já liberado passa sem pergunta: também não é prova.
+        _, saida = self.testa_email()
+        self.assertIn("sem pedir a sua aprovação", saida)
+        self.assertEqual(self.email(), {"ativo": False})
+        self.escolha = "2"  # negar
         enviados = len(self.google.emails)
-        codigo, saida = self.roda("testar", "--so-email", "--email", "dono@exemplo.com")
+        codigo, saida = self.testa_email("terceira@exemplo.com")
         self.assertEqual(codigo, 1)
         self.assertIn("negada", saida)
         self.assertEqual(len(self.google.emails), enviados)
+        self.assertFalse(self.email()["ativo"])
+        self.escolha = "1"  # refazer o teste conserta
+        self.assertIn("liberado por 90 dias", self.testa_email("terceira@exemplo.com")[1])
+        self.assertTrue(self.email()["ativo"])
+        ga._token.update(valor=None, ate=0)  # e o primeiro cliente recebe, sem ninguém para aprovar
+        with mock.patch.object(ga, "CONFIG_PATH", str(self.pasta / "google-agenda.json")):
+            ga.chamar_ferramenta("email", "send_message", {"to": ["cliente@exemplo.com"], "subject": "x", "body": "y"})
+        self.assertEqual(self.google.emails[-1]["to"], ["cliente@exemplo.com"])
+        self.assertIn("<b>Sempre permitir esta ferramenta</b>", self.tela)
+        self.assertIn("só para este destinatário, não serve", self.tela)
+
+    def test_email_da_propria_conta_e_recusado(self):
+        self.pronto()
+        codigo, saida = self.roda("testar", "--email", "dono@gmail.com")  # a conta só aparece ao criar o evento
+        self.assertEqual(codigo, 1)
+        self.assertIn("OUTRA conta", saida)
+        for proprio in ("DONO@gmail.com", "dono+teste@gmail.com", "d.o.n.o@googlemail.com"):
+            codigo, saida = self.roda("testar", "--email", proprio)
+            self.assertEqual(codigo, 1)
+            self.assertIn("própria conta", saida)
+        self.assertEqual(self.google.emails, [])
+        self.assertEqual(len(self.google.criados()), 1)  # conta conhecida: recusa antes de criar outro evento
+        self.assertEqual(self.email(), {"ativo": False})
+
+    def test_conta_desconhecida_ou_apelido_nao_liga_sem_prova(self):
+        self.google.mostra_conta = False
+        self.google.apelidos = {"contato@clinica.com"}
+        self.pronto()
+        for proprio in ("dono@gmail.com", "contato@clinica.com"):
+            codigo, saida = self.roda("testar", "--email", proprio)
+            self.assertEqual(codigo, 0, saida)
+            self.assertIn("sem pedir a sua aprovação", saida)
+            self.assertIn("DESLIGADO", saida)
+            self.assertEqual(self.email(), {"ativo": False})
+        self.testa_email()  # com outra conta, liga
+        self.assertTrue(self.email()["ativo"])
+
+    def test_renovar_exige_pergunta_nova(self):
+        self.pronto()
+        self.testa_email()
+        inicio = self.email()["aprovado_em"]
+        dia = 86400
+        with mock.patch.object(instalador.time, "time", lambda: inicio + 85 * dia):
+            _, saida = self.testa_email()  # não removeu a permissão: o Google não pergunta
+            self.assertIn("continua valendo a permissão anterior", saida)
+            self.assertEqual(self.email(), {"ativo": True, "aprovado_em": inicio})
+            self.google.aprovacao = {"send_message"}  # removeu no Google
+            self.testa_email()
+            self.assertEqual(self.email(), {"ativo": True, "aprovado_em": inicio + 85 * dia})
+        with mock.patch.object(instalador.time, "time", lambda: inicio + 180 * dia):
+            _, saida = self.testa_email()  # anotação vencida e nenhuma pergunta: desliga
+            self.assertIn("DESLIGADO", saida)
+            self.assertEqual(self.email(), {"ativo": False})
+
+    def test_permissao_que_o_google_ja_recusou_nao_conta(self):
+        self.google.mostra_conta = False
+        self.pronto()
+        self.testa_email()
+        with mock.patch.object(ga, "CONFIG_PATH", str(self.pasta / "google-agenda.json")):
+            ga._pausar_email(1)  # o dono renovou enquanto o e-mail falhava: não desfaz
+            self.assertTrue(self.email()["ativo"])
+            ga._pausar_email(self.email()["aprovado_em"])  # o que o agente faz quando o Google volta a perguntar
+        self.assertFalse(self.email()["ativo"])
+        self.google.aprovacao = {"send_message"}
+        self.assertIn("DESLIGADO", self.testa_email("dono@gmail.com")[1])
+        self.assertEqual(self.email(), {"ativo": False})
+
+    def test_modulo_estragado_nao_e_instalado(self):
+        self.pronto()
+        antes = {f.name: f.read_bytes() for f in self.pasta.iterdir()}
+        inteiro = (helpers.SHARED / instalador.MODULO).read_bytes()
+        repo = self.home / "repo"
+        (repo / "templates" / "shared").mkdir(parents=True)
+        copia = repo / "templates" / "shared" / instalador.MODULO
+        with mock.patch.object(instalador, "REPO", repo):
+            for ruim in estragados(inteiro):
+                copia.write_bytes(ruim)
+                codigo, saida = self.roda("ligar")
+                self.assertEqual(codigo, 1)
+                self.assertIn("Baixe o setup de novo", saida)
+                self.assertEqual({f.name: f.read_bytes() for f in self.pasta.iterdir()}, antes)
+            copia.write_bytes(inteiro)
+            (self.pasta / instalador.MODULO).write_bytes(b"def (")  # cópia instalada estragada: ligar conserta
+            with mock.patch.object(instalador.os, "replace", side_effect=OSError("disco cheio")):
+                with self.assertRaises(OSError):
+                    instalador.instalar_modulo(inteiro)
+            self.assertEqual((self.pasta / instalador.MODULO).read_bytes(), b"def (")
+            self.assertEqual(self.roda("ligar")[0], 0)
+        self.assertEqual((self.pasta / instalador.MODULO).read_bytes(), inteiro)
+        self.assertFalse(list(self.pasta.glob("*.novo")))
+
+    def test_desligar_e_desinstalar_apagam_o_historico(self):
+        self.pronto()
+        banco = self.pasta / "dados.sqlite"
+        with mock.patch.object(sessions_template, "DB_PATH", str(banco)):
+            futuro = int(instalador.time.time()) + 86400
+            for cod, status, fim in (("AG-1", "marcado", futuro), ("AG-2", "incerto", futuro), ("AG-3", "marcado", 2)):
+                ga._sql("INSERT INTO google_agenda_reservas VALUES (?, '55', 'Maria', 'x', 1, ?, ?, 'nao_enviado', 1)",
+                        cod, fim, status)
+            ga.avisar("Maria precisa de retorno")
+            _, saida = self.roda("desligar")
+            self.assertIn("Maria precisa de retorno", saida)  # o que não tinha saído não se perde
+            self.assertEqual([tuple(r) for r in ga._sql("SELECT codigo, email_status FROM google_agenda_reservas")],
+                             [("AG-1", "antigo")])
+            self.assertEqual(ga._sql("SELECT * FROM google_agenda_avisos"), [])
+            self.assertEqual(self.roda("desinstalar")[0], 0)
+        con = sessions_template.sqlite3.connect(banco)
+        self.addCleanup(con.close)
+        self.assertEqual(con.execute("SELECT name FROM sqlite_master WHERE name LIKE 'google_agenda_%'").fetchall(), [])
 
     def test_erros_explicados(self):
         self.resposta_oauth = {"error": "access_denied"}
@@ -579,6 +749,12 @@ class Instalador(unittest.TestCase):
         core_arq = self.pasta / "agent_core_template.py"
         core_arq.write_text(core_arq.read_text(encoding="utf-8").replace("[[AGENDAR", "x"), encoding="utf-8")
         self.assertIn("não trabalha com agendamento", self.roda("ligar")[1])
+
+
+def estragados(inteiro: bytes) -> list:
+    """Cortado no meio de uma função, cortado entre duas funções, com erro de escrita e vazio."""
+    meio = inteiro.index(b"def _reservar(")
+    return [inteiro[:meio + 60], inteiro[:meio], inteiro.replace(b"def atender(", b"def atender((", 1), b""]
 
 
 DRIVER = textwrap.dedent('''
@@ -643,7 +819,11 @@ class AgenteInteiro(unittest.TestCase):
             self.assertIn("RESULTADO=", r.stdout, r.stderr[-2000:])
             saida = json.loads(r.stdout.split("RESULTADO=")[1])
             arq = pasta / "agendamentos.csv"
-            linhas = list(csv.reader(io.StringIO(arq.read_text(encoding="utf-8-sig")))) if arq.exists() else []
+            linhas = list(csv.reader(io.StringIO(arq.read_text(encoding="utf-8-sig")))) if arq.is_file() else []
+            reserva = pasta / "agendamentos-pendentes.csv"
+            if reserva.exists():
+                saida["pendentes"] = reserva.read_text(encoding="utf-8-sig")
+                saida["log"] = r.stderr
             saida["planilha"] = [l[1:] for l in linhas]
             con = sessions_template.sqlite3.connect(pasta / "dados.sqlite")
             saida["tabelas"] = sorted(x[0] for x in con.execute("SELECT name FROM sqlite_master WHERE type='table'"))
@@ -668,8 +848,33 @@ class AgenteInteiro(unittest.TestCase):
         self.assertEqual(self.roda(desligado), base)                                   # configurado e desligado
         self.assertEqual(self.roda(lambda p: (p / "google-agenda.json").write_text("{estragado")), base)
 
+    def test_modulo_estragado_nao_derruba_o_agente(self):
+        def ligado(codigo):
+            def prepara(pasta):
+                (pasta / "google-agenda.json").write_text(json.dumps(CFG_HOJE))
+                (pasta / instalador.MODULO).write_bytes(codigo)
+            return prepara
+        inteiro = (helpers.SHARED / instalador.MODULO).read_bytes()
+        base = self.roda(lambda p: (p / instalador.MODULO).unlink())
+        for ruim in [*estragados(inteiro), b"raise RuntimeError('x')\n"]:
+            self.assertEqual(self.roda(ligado(ruim)), base)
+
+    def test_planilha_travada_guarda_o_agendamento_sem_dado_no_log(self):
+        def trava(pasta):
+            (pasta / instalador.MODULO).unlink()
+            (pasta / "agendamentos.csv").mkdir()  # não dá para escrever, como planilha aberta no Windows
+        r = self.roda(trava)
+        self.assertIn("nossa equipe vai confirmar", r["enviados"][2][1])
+        self.assertIn("Maria,Limpeza,24/11/2026,10:00,agendado", r["pendentes"])
+        self.assertIn("5585999990000", r["pendentes"])
+        erro = [l for l in r["log"].splitlines() if "Planilha não gravada" in l]
+        self.assertEqual(len(erro), 1)
+        self.assertIn("agendamentos-pendentes.csv", erro[0])
+        for dado in ("5585999990000", "Maria", "Limpeza", "24/11/2026"):
+            self.assertNotIn(dado, erro[0])
+
     def test_ligado_marca_e_manda_email_de_ponta_a_ponta(self):
-        r = self.roda(lambda p: (p / "google-agenda.json").write_text(json.dumps(CFG)), google=True,
+        r = self.roda(lambda p: (p / "google-agenda.json").write_text(json.dumps(CFG_HOJE)), google=True,
                       falas=["Olá clínica", "quero o último horário", "sim, maria@exemplo.com", "preciso cancelar"],
                       respostas=["Oi! Qual horário?", "[[AGENDAR: Maria | Limpeza | DATA | HORA]]"])
         textos = [t for _, t in r["enviados"]]

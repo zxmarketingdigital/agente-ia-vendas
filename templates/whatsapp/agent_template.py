@@ -31,9 +31,10 @@ from agenda_template import extract_agendamento, registrar_agendamento
 
 try:  # módulo opcional (setup/google_agenda.py). Sem ele, nada muda.
     import google_agenda_template as google_agenda
-except ImportError as e:
+    google_agenda.COMPLETO  # última linha do módulo: arquivo cortado não chega nela
+except Exception as e:  # módulo estragado nunca derruba o agente
     google_agenda = None
-    if e.name != "google_agenda_template":
+    if getattr(e, "name", None) != "google_agenda_template":
         logging.getLogger(__name__).error(f"📆 Google Agenda não carregou, seguindo só com a planilha: {e}")
 
 logger = logging.getLogger(__name__)
@@ -130,7 +131,13 @@ def handle_message(phone: str, sender_name: str, text: str) -> str:
             nivel(f"📅 Agendamento {status}: {agendamento['nome']} — "
                   f"{agendamento['data']} {agendamento['horario']}")
         except Exception as e:  # disco, permissão, arquivo estranho: o cliente nunca fica sem resposta
-            logger.error(f"❌ Não consegui gravar o agendamento de {phone}: {e} | dados: {agendamento}")
+            reserva = Path(DB_PATH).expanduser().with_name("agendamentos-pendentes.csv")
+            try:  # o log não leva dado de cliente: o agendamento vai para uma planilha de reserva
+                registrar_agendamento(phone, agendamento, reserva)
+                onde = f"guardado em {reserva.name}"
+            except Exception:
+                onde = "só na conversa, em dados.sqlite"
+            logger.error(f"❌ Planilha não gravada ({type(e).__name__}). O agendamento ficou {onde}.")
             response += "\n\nPra garantir, nossa equipe vai confirmar seu horário por aqui, combinado?"
         if not response:
             response = "Agendamento confirmado! Se precisar mudar algo, é só avisar por aqui."

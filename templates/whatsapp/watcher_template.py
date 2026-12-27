@@ -40,9 +40,10 @@ import audio_template
 
 try:  # módulo opcional (setup/google_agenda.py). Sem ele, nada muda.
     import google_agenda_template as google_agenda
-except ImportError as e:
+    google_agenda.COMPLETO  # última linha do módulo: arquivo cortado não chega nela
+except Exception as e:  # módulo estragado nunca derruba o agente
     google_agenda = None
-    if e.name != "google_agenda_template":
+    if getattr(e, "name", None) != "google_agenda_template":
         logging.getLogger(__name__).error(f"📆 Google Agenda não carregou, seguindo só com a planilha: {e}")
 
 # ── Configuração (preenchida pelo setup) ──────────────────────────────────────

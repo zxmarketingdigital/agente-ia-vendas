@@ -50,6 +50,7 @@ MARGEM_DIAS = 7              # pega evento longo que começou antes do período
 CARENCIA_LOCAL = 600         # por 10 min a reserva local vale mesmo se o Google ainda não a listar
 VALIDADE_EMAIL_DIAS = 90     # o Google esquece a permissão "sempre" do e-mail depois disso
 AVISO_EMAIL_DIAS = 80
+GUARDA_DIAS = 29             # o Google proíbe guardar informação técnica dele por mais de 30 dias
 
 DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 
@@ -85,7 +86,7 @@ MOTIVOS = {
     "login_vencido": "a conexão com o Google venceu ou foi removida. Refaça o passo \"conectar\"",
     "sem_permissao": "o Google recusou por falta de permissão. Refaça o passo \"conectar\" e marque as duas caixas",
     "bloqueado_admin": "o administrador da conta Google bloqueou esse acesso",
-    "precisa_aprovar": "o Google pediu sua aprovação. Rode o passo \"testar\"",
+    "precisa_aprovar": "o Google pediu sua aprovação. Rode \"testar\" com um e-mail que não seja o da conta conectada",
     "negado": "a aprovação foi negada no Google",
     "limite": "o limite de uso do Google foi atingido por agora",
     "falha_google": "o Google respondeu com erro",
@@ -305,9 +306,10 @@ def _ler_eventos(inicio: datetime, fim: datetime) -> list:
         lote = r.get("events", [])
         # Resposta vazia legítima traz pelo menos o fuso ou a lista. Sem nada disso, não dá
         # para dizer que a agenda está livre.
-        if not isinstance(lote, list) or not ("events" in r or "timeZone" in r):
+        if not isinstance(lote, list) or not ("events" in r or "timeZone" in r) \
+                or not all(isinstance(e, dict) for e in lote):
             raise ErroGoogle("agenda_nao_lida")
-        eventos += [e for e in lote if isinstance(e, dict) and e.get("status") != "cancelled"]
+        eventos += [e for e in lote if e.get("status") != "cancelled"]
         pagina = r.get("nextPageToken")
         if not pagina:
             return eventos
@@ -416,6 +418,7 @@ def livres(eventos: list, ignorar: str = "") -> list:
 def _db():
     con = sessions_template._db()
     con.isolation_level = None  # transação só quando pedida (BEGIN IMMEDIATE)
+    con.execute("PRAGMA secure_delete = ON")  # apagado é apagado, não fica no arquivo
     con.execute("""CREATE TABLE IF NOT EXISTS google_agenda_propostas (
         telefone TEXT PRIMARY KEY, nome TEXT, procedimento TEXT, inicio INTEGER, email TEXT, criado INTEGER)""")
     con.execute("""CREATE TABLE IF NOT EXISTS google_agenda_reservas (
@@ -496,6 +499,23 @@ def _avisar_falha(codigo: str):
 
 
 _ultimo_despacho = {"em": 0.0}
+_ultima_limpeza = {"em": 0}
+
+
+def _limpar(agora: int):
+    """
+    Uma vez por dia. Horário que já passou, tentativa que não deu certo, aviso e situação do e-mail não ficam
+    guardados: o que vale para o dono está na planilha e no Google Agenda.
+    """
+    if 0 <= agora - _ultima_limpeza["em"] < 86400:
+        return
+    velho = agora - GUARDA_DIAS * 86400
+    _sql("DELETE FROM google_agenda_propostas WHERE criado < ?", agora - 86400)
+    _sql("DELETE FROM google_agenda_avisos WHERE criado < ?", velho)
+    _sql("DELETE FROM google_agenda_reservas WHERE fim < ? OR (status != 'marcado' AND criado < ?)",
+         agora - 86400, velho)
+    _sql("UPDATE google_agenda_reservas SET email_status = 'antigo' WHERE criado < ? AND email_status != ''", velho)
+    _ultima_limpeza["em"] = agora
 
 
 def despachar_avisos(enviar):
@@ -507,6 +527,7 @@ def despachar_avisos(enviar):
         agora = _ts(_agora())
         _recuperar_interrompidas(agora)
         _lembrar_email(agora)
+        _limpar(agora)
         dono = re.sub(r"\D", "", str(config().get("whatsapp_dono") or ""))
         if not dono:
             return
@@ -527,14 +548,21 @@ def _recuperar_interrompidas(agora: int):
                f"resposta. Confira na sua agenda se existe o evento {r['codigo']} e fale com o cliente.")
 
 
+def _email_ligado() -> bool:
+    """Ligado pelo teste e dentro do prazo da permissão. Vencida: nem tenta, até o dono renovar."""
+    e = config().get("email") or {}
+    return bool(e.get("ativo") and _ts(_agora()) - int(e.get("aprovado_em") or 0) < VALIDADE_EMAIL_DIAS * 86400)
+
+
 def _lembrar_email(agora: int):
     e = config().get("email") or {}
     if e.get("ativo") and e.get("aprovado_em"):
         dias = (agora - int(e["aprovado_em"])) // 86400
         if dias >= AVISO_EMAIL_DIAS:
             avisar(f"📧 A permissão do Google para o agente mandar e-mail sozinho vale {VALIDADE_EMAIL_DIAS} "
-                   f"dias e a sua foi dada há {dias}. Rode o passo \"testar --so-email\" para renovar. Sem isso o "
-                   "agente continua marcando, só não manda o e-mail.", chave="email90", intervalo=3 * 86400)
+                   f"dias e a sua foi dada há {dias}. Para renovar, siga \"A cada 3 meses\" no guia "
+                   "docs/google-agenda-gmail.md, ou peça para a IA do setup. Sem isso o agente continua "
+                   "marcando, só não manda o e-mail.", chave="email90", intervalo=3 * 86400)
 
 
 # ── Texto ─────────────────────────────────────────────────────────────────────
@@ -737,7 +765,7 @@ def _responder(phone: str, text: str, messages: list, call_ai) -> str:
     try:
         horas = livres(_eventos())
     except ErroGoogle as e:
-        logger.warning(f"📆 Agenda não consultada: {e.codigo}")
+        logger.warning("📆 Agenda não consultada (motivo nos avisos)")
         _avisar_falha(e.codigo)
 
     marcado = _marcados(phone)
@@ -782,7 +810,7 @@ def _tratar_pedido(phone: str, dados: dict, horas, messages: list) -> str:
 
 
 def _propor(phone: str, p: dict) -> str:
-    if not (config().get("email") or {}).get("ativo"):
+    if not _email_ligado():
         p["email"] = ""
     _sql("INSERT OR REPLACE INTO google_agenda_propostas VALUES (?, ?, ?, ?, ?, ?)",
          phone, p["nome"], p["procedimento"], p["inicio"], p["email"], _ts(_agora()))
@@ -790,7 +818,7 @@ def _propor(phone: str, p: dict) -> str:
     if p["email"]:
         texto += f"Confirmação por e-mail: {p['email']}\n"
     texto += "\nResponda *sim* para eu marcar."
-    if (config().get("email") or {}).get("ativo") and not p["email"]:
+    if _email_ligado() and not p["email"]:
         texto += " Se quiser a confirmação também por e-mail, mande o endereço junto com o sim."
     return texto
 
@@ -802,9 +830,15 @@ def _planilha(phone: str, dados: dict, revisar: bool = False):
     try:
         registrar_agendamento(phone, dados)
     except Exception as e:
+        reserva = Path(sessions_template.DB_PATH).expanduser().with_name("agendamentos-pendentes.csv")
+        onde = f"Ele ficou em {reserva}"
+        try:
+            registrar_agendamento(phone, dados, reserva)
+        except Exception:
+            onde = "Confira a sua agenda e a conversa com o cliente"
         logger.error(f"📆 Planilha não gravada ({type(e).__name__})")
-        avisar("⚠️ Não consegui gravar um agendamento na planilha. Feche o arquivo se ele estiver aberto "
-               "e confira a sua agenda.", "planilha", 3600)
+        avisar(f"⚠️ Não consegui gravar um agendamento na planilha. {onde}. Feche a planilha se ela estiver "
+               "aberta.", "planilha", 3600)
 
 
 def _anotar(phone: str, dados: dict, motivo: str) -> str:
@@ -863,7 +897,7 @@ def _criar_evento(codigo: str, p: dict, phone: str, ini: datetime, fim: datetime
         })
         return True
     except ErroGoogle as e:
-        logger.warning(f"📆 {codigo}: criação falhou ({e.codigo}, incerto={e.incerto})")
+        logger.warning(f"📆 {codigo}: o Google não confirmou a criação")
         if not e.incerto:
             _avisar_falha(e.codigo)
             return False
@@ -943,10 +977,32 @@ def texto_email(ini: datetime) -> dict:
                      f"marcou.\n\n{negocio}\n")}
 
 
+def _pausar_email(aprovado_em):
+    """O Google voltou a perguntar: a permissão anotada acabou. Desliga até o dono aprovar de novo no teste."""
+    arq = Path(CONFIG_PATH).expanduser()
+    tmp = arq.with_name("google-agenda.pausa")
+    try:
+        dados = json.loads(arq.read_text(encoding="utf-8"))
+        if (dados.get("email") or {}).get("aprovado_em") != aprovado_em:
+            return  # o dono acabou de renovar
+        dados["email"] = {"ativo": False}
+        tmp.unlink(missing_ok=True)
+        with os.fdopen(os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
+            json.dump(dados, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, arq)
+    except (OSError, ValueError):
+        logger.warning("📧 Não consegui desligar o e-mail automático no google-agenda.json")
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def _mandar_email(codigo: str, p: dict, ini: datetime) -> str:
     """Uma tentativa por reserva, anotada ANTES do envio. Falhou: o horário continua marcado."""
-    if not p.get("email") or not (config().get("email") or {}).get("ativo"):
+    if not p.get("email") or not _email_ligado():
         return ""
+    aprovado_em = config()["email"]["aprovado_em"]
     con = _db()
     try:
         if con.execute("UPDATE google_agenda_reservas SET email_status = 'enviando' WHERE codigo = ? "
@@ -961,9 +1017,16 @@ def _mandar_email(codigo: str, p: dict, ini: datetime) -> str:
         status = "incerto" if e.incerto else "nao_enviado"
         retorno = " Se o e-mail não chegar, vale esta mensagem." if e.incerto else \
             " Não consegui mandar o e-mail, então vale esta mensagem."
-        logger.warning(f"📧 {codigo}: e-mail {status} ({e.codigo})")
+        logger.warning(f"📧 {codigo}: e-mail não confirmado (motivo nos avisos)")
+        pausar = isinstance(e, PrecisaAprovar)
         avisar(f"📧 O horário {codigo} ({_quando(ini)}) está marcado, mas o e-mail de confirmação não saiu ou "
                f"ficou sem resposta: {MOTIVOS.get(e.codigo, e.codigo)}. O agente não tenta de novo, para não "
-               "mandar em dobro.", "email:" + e.codigo, 6 * 3600)
+               "mandar em dobro." + (" O e-mail automático ficou desligado até você aprovar." if pausar else ""),
+               "email:" + e.codigo, 6 * 3600)
+        if pausar:
+            _pausar_email(aprovado_em)
     _sql("UPDATE google_agenda_reservas SET email_status = ? WHERE codigo = ?", status, codigo)
     return retorno
+
+
+COMPLETO = True  # tem que ser a última linha: o agente e o instalador conferem se o arquivo veio inteiro

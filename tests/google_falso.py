@@ -17,6 +17,10 @@ class GoogleFalso:
         self.token_status = 200
         self.falhas = {}          # ferramenta -> lista de falhas, uma por chamada
         self.aprovacao = set()    # ferramentas que pedem aprovação humana
+        self.conta = "dono@gmail.com"
+        self.apelidos = set()     # outros endereços da mesma conta
+        self.liberados = set()    # destinatários com "sempre permitir para este destinatário"
+        self.mostra_conta = True  # o evento devolvido diz quem criou
         self.ao_criar = None      # gancho: algo acontece no mesmo instante
         self.revogados = []
 
@@ -63,22 +67,36 @@ class GoogleFalso:
             return falha, "{}"
         if isinstance(falha, str) and falha != "depois":
             return self._erro(m, falha)
-        if nome in self.aprovacao:
+        if nome in self.aprovacao and not self._sem_pergunta(nome, args):
             escolha = m["params"].get("inputResponses", {}).get("approval_choice", {}).get("content", {})
             if not escolha or m["params"].get("requestState") != "estado-1":
                 return self._ok(m, {"resultType": "input_required", "requestState": "estado-1", "inputRequests": {
                     "approval_choice": {"method": "elicitation/create", "params": {
                         "message": "Enviar e-mail?", "requestedSchema": {"properties": {"approval_choice": {
-                            "enum": ["ALLOW_ONCE", "ALLOW_TOOL_ALWAYS", "DENY_ONCE"],
-                            "enumNames": ["Permitir uma vez", "Sempre permitir esta ferramenta", "Negar"]}}}}}}})
+                            "enum": ["ALLOW_ONCE", "ALLOW_TOOL_ALWAYS", "DENY_ONCE", "ALLOW_AUDIENCE_ALWAYS"],
+                            "enumNames": ["Permitir uma vez", "Sempre permitir esta ferramenta", "Negar",
+                                          "Sempre permitir para este destinatário"]}}}}}}})
             if escolha["approval_choice"] == "DENY_ONCE":
                 return self._erro(m, "UserDeniedAction")
-            if escolha["approval_choice"].endswith("ALWAYS"):
+            if escolha["approval_choice"] == "ALLOW_TOOL_ALWAYS":
                 self.aprovacao.discard(nome)
+            if escolha["approval_choice"] == "ALLOW_AUDIENCE_ALWAYS":
+                self.liberados |= set(args["to"])
         dados = getattr(self, "_" + nome)(args)
         if falha == "depois":  # executou, mas a resposta se perdeu
             raise OSError("tempo esgotado")
         return self._ok(m, {"resultType": "complete", "content": [{"type": "text", "text": json.dumps(dados)}]})
+
+    def _sem_pergunta(self, nome, args):
+        """Como o Google documenta: para a própria conta (com +algo ou apelido) ele envia sem perguntar."""
+        if nome != "send_message":
+            return False
+        def raiz(e):
+            n, d = e.lower().split("@")
+            n = n.split("+")[0]
+            return (n.replace(".", "") if d == "gmail.com" else n) + "@" + d
+        proprios = {raiz(self.conta)} | {raiz(a) for a in self.apelidos}
+        return all(raiz(e) in proprios or e in self.liberados for e in args["to"])
 
     def _erro(self, m, motivo):
         return self._ok(m, {"resultType": "complete", "isError": True, "content": [{"type": "text", "text": "erro"}],
@@ -107,7 +125,8 @@ class GoogleFalso:
     def _create_event(self, a):
         assert "attendees" not in a and "attendeeEmails" not in a
         ev = self.evento(a["startTime"], a["endTime"], summary=a["summary"], description=a["description"],
-                         availability=a["availability"])
+                         availability=a["availability"],
+                         **({"creator": {"email": self.conta, "self": True}} if self.mostra_conta else {}))
         if self.ao_criar:
             self.ao_criar()
         return ev

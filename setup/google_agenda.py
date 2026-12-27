@@ -7,7 +7,7 @@ A IA do setup roda os passos nesta ordem; o aluno só clica nas telas do Google:
   python3 setup/google_agenda.py abrir                 abre a página do Google (criar a conexão)
   python3 setup/google_agenda.py conectar              usa o arquivo baixado e pede a autorização
   python3 setup/google_agenda.py configurar ...        horário de atendimento, duração etc.
-  python3 setup/google_agenda.py testar --email X      evento e e-mail de teste de verdade
+  python3 setup/google_agenda.py testar --email X      evento e e-mail de teste (X: de OUTRA conta)
   python3 setup/google_agenda.py ligar                 coloca o módulo no agente
 
   python3 setup/google_agenda.py status | avisos | desligar | desinstalar
@@ -27,8 +27,10 @@ import os
 import re
 import secrets
 import shutil
+import sqlite3
 import sys
 import time
+import types
 import urllib.parse
 import webbrowser
 from datetime import datetime, timedelta
@@ -40,14 +42,17 @@ LINK_GOOGLE = ("https://console.cloud.google.com/auth/overview/personal"
                "?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true")
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+LINK_PERMISSOES = "https://studio.workspace.google.com/settings"
 ESPERA = 600  # segundos que uma tela espera o clique
+SEMPRE = "ALLOW_TOOL_ALWAYS"  # a única resposta que vale para qualquer cliente
 DIAS = {"seg": 0, "ter": 1, "qua": 2, "qui": 3, "sex": 4, "sab": 5, "dom": 6}
 
 # Ganchos que agentes instalados antes deste módulo ainda não têm: (arquivo, trecho antigo, trecho novo)
 _IMPORTE = ("\ntry:  # módulo opcional (setup/google_agenda.py). Sem ele, nada muda.\n"
             "    import google_agenda_template as google_agenda\n"
-            "except ImportError as e:\n    google_agenda = None\n"
-            "    if e.name != \"google_agenda_template\":\n"
+            "    google_agenda.COMPLETO  # última linha do módulo: arquivo cortado não chega nela\n"
+            "except Exception as e:  # módulo estragado nunca derruba o agente\n    google_agenda = None\n"
+            "    if getattr(e, \"name\", None) != \"google_agenda_template\":\n"
             "        logging.getLogger(__name__).error("
             "f\"📆 Google Agenda não carregou, seguindo só com a planilha: {e}\")\n")
 GANCHOS = [
@@ -82,8 +87,40 @@ def modulo():
         if d in sys.path:
             sys.path.remove(d)
         sys.path.insert(0, d)  # ~/meu-agente vem primeiro; o repo completa o que faltar
-    import google_agenda_template
-    return google_agenda_template
+    if "google_agenda_template" not in sys.modules:  # a cópia do setup: a instalada pode estar estragada
+        sys.modules["google_agenda_template"] = conferir_modulo(_origem().read_bytes())
+    return sys.modules["google_agenda_template"]
+
+
+def _origem() -> Path:
+    return REPO / "templates" / "shared" / MODULO
+
+
+def conferir_modulo(codigo: bytes):
+    """Carrega o módulo a partir do texto. Arquivo cortado ou com erro para aqui, antes de chegar ao agente."""
+    m = types.ModuleType("google_agenda_template")
+    m.__file__ = str(_origem())
+    try:
+        exec(compile(codigo, MODULO, "exec"), m.__dict__)
+        m.COMPLETO
+    except Exception as e:
+        raise Erro(f"O arquivo do módulo está incompleto ou com erro ({type(e).__name__}). Baixe o setup de novo "
+                   "e repita este passo. Nada foi alterado no agente.")
+    return m
+
+
+def instalar_modulo(codigo: bytes):
+    """Grava ao lado, confere o que ficou no disco e só então troca: o agente nunca lê um arquivo pela metade."""
+    tmp = pasta() / (MODULO + ".novo")
+    try:
+        with open(tmp, "wb") as f:
+            f.write(codigo)
+            f.flush()
+            os.fsync(f.fileno())
+        conferir_modulo(tmp.read_bytes())
+        os.replace(tmp, pasta() / MODULO)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 # ── Arquivo de configuração ───────────────────────────────────────────────────
@@ -183,13 +220,21 @@ def perguntar_ao_dono(pedido: dict) -> str:
     nomes = campo.get("enumNames") or []
     if not opcoes:
         raise Erro("O Google pediu uma aprovação em um formato que não reconheci. Nada foi enviado.")
+    if SEMPRE in opcoes:
+        i = opcoes.index(SEMPRE)
+        ajuda = (f"Para o agente mandar a confirmação sozinho, clique em <b>"
+                 f"{html.escape(str(nomes[i] if i < len(nomes) else SEMPRE))}</b>. Permitir uma vez, ou sempre só "
+                 "para este destinatário, não serve: o próximo cliente tem outro e-mail. O Google guarda a "
+                 "escolha por 90 dias.")
+    else:
+        ajuda = ("O Google não ofereceu a opção de sempre permitir a ferramenta, então o e-mail automático vai "
+                 "ficar desligado. Em conta de empresa, quem libera é o administrador.")
     chave = secrets.token_urlsafe(24)
     botoes = "".join(
         f'<button name="e" value="{i}">{html.escape(str(nomes[i] if i < len(nomes) else o))}</button>'
         for i, o in enumerate(opcoes))
     tela = (f"<h2>O Google pede a sua aprovação</h2><pre>{html.escape(str(pedido.get('message') or ''))}</pre>"
-            f"<p>Para o agente mandar a confirmação sozinho, escolha a opção de <b>sempre permitir esta "
-            f"ferramenta</b>. O Google guarda essa escolha por 90 dias.</p>"
+            f"<p>{ajuda}</p>"
             f'<form method="post"><input type="hidden" name="k" value="{chave}">{botoes}</form>')
 
     def tratar(metodo, caminho, campos):
@@ -300,6 +345,7 @@ def cmd_conectar(a):
     c = ler()
     c.update(cliente, refresh_token=t["refresh_token"], tem_email=ga.ESCOPO_EMAIL in escopos)
     c["email"] = {"ativo": False}  # só liga depois do teste, com a aprovação do dono
+    c.pop("conta", None)
     gravar(c)
     print("✅ Google conectado. A chave ficou guardada só neste computador.")
     if not c["tem_email"]:
@@ -371,8 +417,73 @@ def _com_aprovacao(ga, servidor: str, nome: str, argumentos: dict):
         try:
             return ga.chamar_ferramenta(servidor, nome, argumentos, decisao), (decisao or {}).get("escolha", "")
         except ga.PrecisaAprovar as p:
+            if servidor == "email":  # o Google perguntou: a permissão que estava anotada não vale mais
+                gravar({**ler(), "email": {"ativo": False}})
             decisao = {"estado": p.estado, "escolha": perguntar_ao_dono(p.pedido)}
     raise Erro("O Google continuou pedindo aprovação. Rode o passo de novo.")
+
+
+def _caixa(endereco: str) -> str:
+    """A caixa de entrada por trás do endereço: o Google trata nome+teste@ (e pontos, no Gmail) como a mesma."""
+    nome, _, dominio = endereco.strip().lower().rpartition("@")
+    nome = nome.split("+")[0]
+    if dominio in ("gmail.com", "googlemail.com"):
+        nome, dominio = nome.replace(".", ""), "gmail.com"
+    return f"{nome}@{dominio}"
+
+
+def _anotar_conta(evento: dict):
+    """Guarda o endereço da conta conectada, lido de um evento que ela mesma criou."""
+    if evento.get("email"):
+        gravar({**ler(), "conta": evento["email"]})
+
+
+def _recusar_propria(endereco: str):
+    conta = ler().get("conta")
+    if conta and _caixa(endereco) == _caixa(conta):
+        raise Erro("Esse é o e-mail da própria conta conectada. Para ele o Google envia sem pedir aprovação, e o "
+                   "teste não provaria nada. Use um e-mail de OUTRA conta (sua ou de alguém que aceite receber o "
+                   "teste): testar --so-email --email outra-conta@exemplo.com")
+
+
+def _permissao_anotada(ga) -> int:
+    """
+    Quando o dono escolheu "sempre permitir", se ainda estiver no prazo. A anotação é apagada assim que o Google
+    volta a perguntar, no teste ou no agente.
+    """
+    em = int((ler().get("email") or {}).get("aprovado_em") or 0)
+    return em if em and 0 <= time.time() - em < ga.VALIDADE_EMAIL_DIAS * 86400 else 0
+
+
+def _testar_email(ga, endereco: str):
+    """
+    O e-mail automático só liga com prova: "sempre permitir a ferramenta" escolhido agora, ou uma escolha
+    anterior anotada e no prazo. O Google não perguntar NÃO é prova: ele nunca pergunta quando o destino é a
+    própria conta (ou um apelido dela), e perguntaria ao mandar para o primeiro cliente.
+    """
+    msg = ga.texto_email(ga._agora() + timedelta(days=1))
+    msg["subject"] = "TESTE: " + msg["subject"]
+    _, escolha = _com_aprovacao(ga, "email", "send_message", {"to": [endereco], **msg})
+    print("✅ E-mail de teste enviado. Confira a caixa de entrada de quem recebeu.")
+    if escolha == SEMPRE:
+        gravar({**ler(), "email": {"ativo": True, "aprovado_em": int(time.time())}})
+        print(f"✅ E-mail automático liberado por {ga.VALIDADE_EMAIL_DIAS} dias.")
+        return
+    antes = 0 if escolha else _permissao_anotada(ga)
+    gravar({**ler(), "email": {"ativo": bool(antes), **({"aprovado_em": antes} if antes else {})}})
+    if antes:
+        ate = datetime.fromtimestamp(antes) + timedelta(days=ga.VALIDADE_EMAIL_DIAS)
+        print(f"ℹ️ O Google não perguntou nada: continua valendo a permissão anterior, até {ate.strftime('%d/%m/%Y')}.\n"
+              f"   Para renovar, remova a permissão de enviar e-mail em {LINK_PERMISSOES} e rode o teste de novo.")
+    elif escolha:
+        print("⚠️ Essa escolha não vale para os seus clientes, então o e-mail automático ficou DESLIGADO. Para "
+              "ligar, rode o teste de novo e escolha sempre permitir a FERRAMENTA (não só o destinatário).")
+    else:
+        print("⚠️ O Google enviou sem pedir a sua aprovação e não tenho uma permissão anotada no prazo, então o "
+              "e-mail automático ficou DESLIGADO. Há dois motivos possíveis:\n"
+              "   1. O endereço é da própria conta conectada ou um apelido dela. Use o e-mail de OUTRA conta.\n"
+              f"   2. Sobrou uma permissão antiga no Google. Remova a de enviar e-mail em {LINK_PERMISSOES}.\n"
+              "   Depois rode: testar --so-email --email outra-conta@exemplo.com")
 
 
 def cmd_testar(a):
@@ -380,18 +491,27 @@ def cmd_testar(a):
     c = ler()
     if not c.get("horario"):
         raise Erro("Falta configurar. Rode o passo \"configurar\" primeiro.")
+    a.email = a.email.strip()
+    if a.email and not ga._EMAIL.fullmatch(a.email):
+        raise Erro("Esse e-mail de teste não parece certo.")
     try:
+        if a.email:
+            if not c.get("conta"):
+                _anotar_conta(next((e["creator"] for e in ga._eventos(novo=True)
+                                    if (e.get("creator") or {}).get("self")), {}))
+            _recusar_propria(a.email)
         if not a.so_email:
             livre = ga.livres(ga._eventos(novo=True))
             if not livre:
                 raise Erro("Não há horário livre no período para criar o evento de teste.")
             ini = livre[-1]
             codigo = "AG-" + secrets.token_hex(4).upper()
-            _com_aprovacao(ga, "agenda", "create_event", {
+            criado, _ = _com_aprovacao(ga, "agenda", "create_event", {
                 "calendarId": c["calendario"], "summary": "TESTE do agente (pode apagar)",
                 "description": f"Evento de teste. Código: {codigo}",
                 "startTime": ga._local(ini), "endTime": ga._local(ini + timedelta(minutes=c["duracao_min"])),
                 "timeZone": c["fuso"], "availability": "AVAILABILITY_BUSY", "notificationLevel": "NONE"})
+            _anotar_conta(criado.get("creator") or {})
             eventos = ga._eventos(novo=True)
             if not any(codigo in (e.get("description") or "") for e in eventos):
                 raise Erro("O Google aceitou o evento de teste, mas ele não apareceu na leitura. Não ligue ainda: "
@@ -403,24 +523,11 @@ def cmd_testar(a):
         if a.email and not c.get("tem_email"):
             print("ℹ️ E-mail não testado: a permissão de enviar não foi dada no passo \"conectar\".")
         elif a.email:
-            if not ga._EMAIL.fullmatch(a.email.strip()):
-                raise Erro("Esse e-mail de teste não parece certo.")
-            msg = ga.texto_email(ga._agora() + timedelta(days=1))
-            msg["subject"] = "TESTE: " + msg["subject"]
-            _, escolha = _com_aprovacao(ga, "email", "send_message", {"to": [a.email.strip()], **msg})
-            sempre = escolha == "" or escolha.startswith("ALLOW_TOOL")
-            c = ler()
-            antes = c.get("email") or {}
-            # Sem pedido de aprovação = a permissão antiga ainda vale; a data dela não muda.
-            c["email"] = {"ativo": sempre, "aprovado_em": int(time.time()) if escolha else
-                          antes.get("aprovado_em") or int(time.time())}
-            gravar(c)
-            print("✅ E-mail de teste enviado. Confira a caixa de entrada.")
-            if not sempre:
-                print("⚠️ Você liberou só este envio, então o e-mail automático ficou DESLIGADO. Para ligar, rode "
-                      "o teste de novo e escolha a opção de sempre permitir a ferramenta.")
+            _recusar_propria(a.email)  # de novo: o evento de teste pode ter revelado qual é a conta
+            _testar_email(ga, a.email)
         else:
-            print("ℹ️ E-mail não testado, então continua desligado. Para ligar: testar --so-email --email voce@exemplo.com")
+            print("ℹ️ E-mail não testado, então continua desligado. Para ligar: testar --so-email "
+                  "--email outra-conta@exemplo.com (um e-mail que não seja o da conta conectada)")
     except ga.ErroGoogle as e:
         raise Erro(f"O teste falhou: {ga.MOTIVOS.get(e.codigo, e.codigo)}.")
 
@@ -439,7 +546,9 @@ def aplicar_ganchos(textos: dict) -> dict:
 
 
 def cmd_ligar(_):
-    ga = modulo()
+    modulo()
+    codigo = _origem().read_bytes()
+    conferir_modulo(codigo)  # antes de tocar em qualquer arquivo do agente
     c = ler()
     if not c.get("refresh_token") or not c.get("horario"):
         raise Erro("Falta conectar ou configurar antes de ligar.")
@@ -455,7 +564,13 @@ def cmd_ligar(_):
     crlf = {n: "\r\n" in t for n, t in textos.items()}
     novos = aplicar_ganchos({n: t.replace("\r\n", "\n") for n, t in textos.items()})
     for nome, t in novos.items():
-        compile(t, nome, "exec")
+        try:
+            compile(t, nome, "exec")
+        except (SyntaxError, ValueError):
+            raise Erro(f"O seu {nome} está com erro. Gere o arquivo de novo pela Etapa 6 do SETUP e repita este "
+                       "passo. Nada foi alterado.")
+    instalar_modulo(codigo)  # primeiro o módulo pronto, depois os ganchos, e só no fim o "ativo"
+    for nome, t in novos.items():
         if crlf[nome]:
             t = t.replace("\n", "\r\n")
         if t != textos[nome]:
@@ -464,11 +579,47 @@ def cmd_ligar(_):
             with open(tmp, "w", encoding="utf-8", newline="") as f:
                 f.write(t)
             os.replace(tmp, pasta() / nome)
-    shutil.copyfile(REPO / "templates" / "shared" / MODULO, pasta() / MODULO)
     c["ativo"] = True
     gravar(c)
     print("✅ Módulo ligado. Falta reiniciar o agente para valer (veja o comando do seu sistema no SETUP).")
     print("   E-mail de confirmação: " + ("ligado" if (c.get("email") or {}).get("ativo") else "desligado"))
+
+
+def _apagar_historico(tudo: bool):
+    """
+    Regra do Google: nada técnico por mais de 30 dias, e nada depois de desconectar. Desligar não desconecta:
+    ficam só as marcações futuras (código, cliente e hora, dados do próprio agente) para poder religar. Antes de
+    apagar, mostra os avisos que ainda não tinham saído. A planilha e a conversa com o cliente não são tocadas.
+    """
+    banco = pasta() / "dados.sqlite"
+    if not banco.exists():
+        return
+    con = sqlite3.connect(str(banco), timeout=10)
+    try:
+        con.execute("PRAGMA secure_delete = ON")
+        existem = {n for n, in con.execute("SELECT name FROM sqlite_master WHERE name LIKE 'google_agenda_%'")}
+        if "google_agenda_avisos" in existem:
+            pendentes = [t for t, in con.execute("SELECT texto FROM google_agenda_avisos WHERE enviado = 0 ORDER BY id")]
+            if pendentes:
+                print("📌 Avisos que ainda não tinham chegado no seu WhatsApp. Anote antes de seguir:")
+                for t in pendentes:
+                    print("   " + t)
+        with con:
+            for t in ("google_agenda_avisos", "google_agenda_propostas", "google_agenda_reservas"):
+                if t not in existem:
+                    continue
+                if tudo:
+                    con.execute(f"DROP TABLE {t}")
+                elif t == "google_agenda_reservas":
+                    con.execute("DELETE FROM google_agenda_reservas WHERE status != 'marcado' OR fim < ?",
+                                (int(time.time()),))
+                    con.execute("UPDATE google_agenda_reservas SET email_status = 'antigo'")
+                else:
+                    con.execute(f"DELETE FROM {t}")
+    except sqlite3.Error:
+        raise Erro("Não consegui limpar o histórico da agenda neste computador. Feche o agente e rode este passo de novo.")
+    finally:
+        con.close()
 
 
 def cmd_desligar(_):
@@ -478,6 +629,7 @@ def cmd_desligar(_):
         return
     c["ativo"] = False
     gravar(c)
+    _apagar_historico(tudo=False)
     print("✅ Desligado. O agente voltou a registrar só na planilha. Para religar, rode o passo \"ligar\".")
 
 
@@ -496,8 +648,9 @@ def cmd_desinstalar(_):
             ok = False
         print("✅ Acesso ao Google cancelado." if ok else
               "⚠️ Não consegui cancelar o acesso pelo programa. Remova em https://myaccount.google.com/connections")
-    for nome in ("google-agenda.json", "google-agenda.tmp", MODULO):
+    for nome in ("google-agenda.json", "google-agenda.tmp", "google-agenda.pausa", MODULO, MODULO + ".novo"):
         (pasta() / nome).unlink(missing_ok=True)
+    _apagar_historico(tudo=True)
     print("✅ Módulo removido. Reinicie o agente: ele volta a registrar só na planilha.\n"
           "   O que já foi marcado continua no seu Google Agenda. O projeto criado no Google pode ser apagado em\n"
           "   https://console.cloud.google.com/cloud-resource-manager (opcional, não tem custo).")
@@ -524,6 +677,9 @@ def cmd_status(_):
 
 
 def cmd_avisos(_):
+    if not ler():
+        print("Módulo não instalado. Nenhum aviso.")
+        return
     linhas = modulo()._sql("SELECT * FROM google_agenda_avisos ORDER BY id DESC LIMIT 20")
     for a in linhas:
         print(f"{datetime.fromtimestamp(a['criado']).strftime('%d/%m %H:%M')} "

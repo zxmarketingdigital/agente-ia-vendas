@@ -326,11 +326,15 @@ python3 setup/google_agenda.py configurar --negocio "Clínica Exemplo" --horario
 Fora do horário de Brasília, acrescente `--fuso` (ex.: `America/Manaus`). Mostre os horários
 livres que apareceram e pergunte se batem com a agenda.
 
-**4. Testar de verdade:** pergunte qual e-mail **dele** recebe o teste e rode
-`python3 setup/google_agenda.py testar --email EMAIL_DO_USUARIO`
+**4. Testar de verdade:** peça um e-mail de **outra conta** para receber o teste, dele ou de alguém que
+aceite. Não serve o e-mail da conta conectada nem um apelido dela: para a própria conta o Google envia sem
+perguntar, e o teste não provaria nada. Rode
+`python3 setup/google_agenda.py testar --email EMAIL_DE_OUTRA_CONTA`
 Cria um evento "TESTE do agente" e manda um e-mail. O Google mostra um pedido de aprovação no
-navegador: o usuário lê e escolhe **sempre permitir**. Peça para ele conferir o evento e o
-e-mail, e apagar o evento de teste.
+navegador: o usuário lê e escolhe **sempre permitir esta ferramenta** (*Always allow this tool*). Permitir uma
+vez, ou sempre só para aquele destinatário, não vale para os clientes. Peça para ele conferir o evento e o
+e-mail, e apagar o evento de teste. Só diga que o e-mail automático está ligado se o comando mostrou
+"E-mail automático liberado". Se mostrou DESLIGADO, siga o que ele orienta e repita.
 
 **5. Ligar:** `python3 setup/google_agenda.py ligar` e reinicie o agente:
 
@@ -348,6 +352,10 @@ Confirme com `python3 setup/google_agenda.py status` (módulo ligado e agenda re
 Avise o usuário, com estas palavras: "O Google guarda a permissão do e-mail por até 3 meses. Quando
 estiver perto de vencer, o agente avisa no seu WhatsApp como renovar. Se passar, ele continua
 marcando, só para de mandar o e-mail."
+
+Pediu para renovar: primeiro ele remove a permissão de enviar e-mail em
+<https://studio.workspace.google.com/settings>, depois você roda
+`python3 setup/google_agenda.py testar --so-email --email EMAIL_DE_OUTRA_CONTA`, com a mesma escolha do passo 4.
 
 Deu erro, quer desligar ou desinstalar: [docs/google-agenda-gmail.md](docs/google-agenda-gmail.md).
 Se não der para resolver na hora, siga sem o módulo: o agente continua com a planilha.
