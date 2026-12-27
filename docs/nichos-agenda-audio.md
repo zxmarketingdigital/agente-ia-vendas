@@ -47,7 +47,7 @@ A IA coleta **nome, procedimento, dia e horário**, confirma com o cliente e só
 - **Conversa em andamento:** depois da primeira mensagem o cliente não precisa repetir a frase de entrada para continuar o agendamento.
 - Se não for possível gravar o arquivo, o agente avisa o cliente que a equipe confirma o horário por mensagem.
 
-Esta versão não integra com Google Agenda: o registro é a planilha.
+Por padrão, o registro é só a planilha. Quem quiser que o agente consulte e marque no próprio Google Agenda, com e-mail de confirmação, pode instalar o módulo opcional: [google-agenda-gmail.md](google-agenda-gmail.md).
 
 ## 3. Transcrição de áudio (opcional)
 

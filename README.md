@@ -122,7 +122,8 @@ agente-ia-vendas/
 │   ├── connect_whatsapp.py            ← Conecta WhatsApp via QR Code
 │   ├── test_api.py                    ← Testa chave de IA
 │   ├── test_agent.py                  ← Simula conversa
-│   └── nichos.py                      ← Lista nichos e gera o prompt do seu negócio
+│   ├── nichos.py                      ← Lista nichos e gera o prompt do seu negócio
+│   └── google_agenda.py               ← Opcional: liga o Google Agenda e o Gmail do dono
 │
 ├── templates/
 │   ├── whatsapp/
@@ -139,12 +140,14 @@ agente-ia-vendas/
 │       ├── agent_core_template.py     ← Lógica IA (reutilizável)
 │       ├── sessions_template.py       ← SQLite operations
 │       ├── agenda_template.py         ← Registro de agendamentos (CSV)
+│       ├── google_agenda_template.py  ← Google Agenda e Gmail (opcional, desligado por padrão)
 │       └── audio_template.py          ← Transcrição de áudio (opcional)
 │
 ├── tests/                             ← Testes (python3 -m unittest discover -s tests)
 │
 └── docs/
     ├── nichos-agenda-audio.md         ← Nichos, agenda e áudio
+    ├── google-agenda-gmail.md         ← Módulo opcional: Google Agenda e Gmail
     ├── prerequisitos.md               ← Requisitos por SO
     └── guia.html                      ← Guia visual do setup
 ```
@@ -210,6 +213,7 @@ Para rodas 24/7:
 ## 📚 Documentação
 
 - [Nichos, agenda e áudio](docs/nichos-agenda-audio.md)
+- [Google Agenda e Gmail (opcional)](docs/google-agenda-gmail.md)
 - [Pré-requisitos por SO](docs/prerequisitos.md)
 - [Guia visual do setup](docs/guia.html)
 

@@ -29,6 +29,13 @@ from agent_core_template import call_ai, is_purchase_intent, format_checkout_mes
 from sessions_template import init_db, load_session, save_session, create_lead, add_message, mark_checkout_sent
 from agenda_template import extract_agendamento, registrar_agendamento
 
+try:  # módulo opcional (setup/google_agenda.py). Sem ele, nada muda.
+    import google_agenda_template as google_agenda
+except ImportError as e:
+    google_agenda = None
+    if e.name != "google_agenda_template":
+        logging.getLogger(__name__).error(f"📆 Google Agenda não carregou, seguindo só com a planilha: {e}")
+
 logger = logging.getLogger(__name__)
 
 # Configurações de trigger ({{placeholders}} preenchidos durante setup)
@@ -87,6 +94,10 @@ def handle_message(phone: str, sender_name: str, text: str) -> str:
     #    a frase de entrada (o agendamento e o pedido levam várias mensagens).
     if not is_trigger(text) and not has_active_session(phone):
         return None
+
+    # Google Agenda ligado: ele cuida da conversa com os horários reais.
+    if google_agenda and google_agenda.ativo():
+        return google_agenda.atender(phone, sender_name, text, call_ai)
 
     # 2. Criar/carregar lead
     lead_id = create_lead(phone, name=sender_name)
