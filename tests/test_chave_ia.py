@@ -16,6 +16,7 @@ sys.path.insert(0, str(helpers.SETUP))
 import test_api as api  # noqa: E402
 
 CHAVE = "AQ.chave-de-teste-1234567890"
+ERRADA = "AQ.chave-errada-0987654321"
 
 
 class ChaveIATest(unittest.TestCase):
@@ -33,6 +34,7 @@ class ChaveIATest(unittest.TestCase):
                 mock.patch.object(api.chave_segura, "pedir_chave", return_value=chave) as pedir, \
                 mock.patch.object(api, "test_gemini", return_value=resultado) as testar, \
                 mock.patch.object(api, "test_openai", return_value=resultado), \
+                mock.patch.object(api, "test_anthropic", return_value=resultado), \
                 contextlib.redirect_stdout(saida):
             try:
                 api.main()
@@ -61,6 +63,45 @@ class ChaveIATest(unittest.TestCase):
         self.rodar("--provider", "gemini")
         self.assertEqual(self.rodar("--provider", "gemini", "--nova-chave", chave=None)[0], 2)
         self.assertEqual(api.ler_chave("gemini"), CHAVE)
+
+    def test_nova_chave_errada_mantem_a_que_funcionava(self):
+        self.rodar("--provider", "gemini")
+        antes = api.ARQUIVO.read_bytes()
+        codigo, saida, _, testar = self.rodar("--provider", "gemini", "--nova-chave", chave=ERRADA,
+                                              resultado=(False, f"url?key={ERRADA} 401"))
+        self.assertEqual(codigo, 1)
+        testar.assert_called_once_with(ERRADA)
+        self.assertEqual(api.ARQUIVO.read_bytes(), antes)
+        self.assertIn("A do Google Gemini, que já estava neste computador, continua valendo", saida)
+        self.assertNotIn("Chave guardada", saida)
+        self.assertNotIn(ERRADA, saida)
+
+    def test_outro_provedor_que_falha_mantem_o_que_funcionava(self):
+        self.rodar("--provider", "gemini")
+        antes = api.ARQUIVO.read_bytes()
+        for outro in ("openai", "anthropic"):
+            codigo, saida, _, _ = self.rodar("--provider", outro, chave=ERRADA, resultado=(False, "401"))
+            self.assertEqual(codigo, 1)
+            self.assertEqual(api.ARQUIVO.read_bytes(), antes)
+            self.assertIn("A do Google Gemini, que já estava neste computador, continua valendo", saida)
+        self.assertEqual(api.ler_chave("gemini"), CHAVE)
+
+    def test_nova_chave_certa_troca_so_depois_do_teste(self):
+        self.rodar("--provider", "gemini", chave=ERRADA)
+        guardada = []
+        with mock.patch.object(api, "gravar_chave", side_effect=lambda *a: guardada.append(a)):
+            _, _, _, testar = self.rodar("--provider", "gemini", "--nova-chave")
+            testar.assert_called_once_with(CHAVE)
+        self.assertEqual(guardada, [("gemini", CHAVE)])
+        self.rodar("--provider", "gemini", "--nova-chave")
+        self.assertEqual(api.ler_chave("gemini"), CHAVE)
+
+    def test_primeira_chave_errada_nao_fica_guardada(self):
+        codigo, saida, _, _ = self.rodar("--provider", "gemini", chave=ERRADA, resultado=(False, "401"))
+        self.assertEqual(codigo, 1)
+        self.assertFalse(api.ARQUIVO.exists())
+        self.assertIn("não foi guardada", saida)
+        self.assertNotIn("continua valendo", saida)
 
     def test_erro_do_provedor_nao_mostra_a_chave(self):
         codigo, saida, _, _ = self.rodar("--provider", "gemini", resultado=(False, f"url?key={CHAVE} 401"))

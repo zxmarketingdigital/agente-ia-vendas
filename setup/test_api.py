@@ -3,7 +3,8 @@
 test_api.py — Guarda e testa a chave de IA (OpenAI, Gemini, Anthropic)
 
 A chave NÃO passa pela conversa: na primeira vez abre uma página neste computador, o aluno
-cola lá e ela é gravada em ~/meu-agente/chave-ia.env. Depois disso o teste lê do arquivo.
+cola lá e ela é testada. Só a chave que funcionou é gravada em ~/meu-agente/chave-ia.env; se o
+teste falhar, a que já estava guardada continua valendo. Depois disso o teste lê do arquivo.
 """
 import sys
 import argparse
@@ -147,15 +148,14 @@ def main():
     print("=" * 60 + "\n")
 
     chave = None if args.nova_chave else ler_chave(args.provider)
-    if not chave:
+    nova = not chave
+    if nova:
         nome = NOMES[args.provider]
         chave = chave_segura.pedir_chave(
             f"Chave do {nome}", f"Cole aqui a chave que você criou no site do {nome}:",
             terminal=args.terminal)
         if not chave:
             sys.exit(2)
-        gravar_chave(args.provider, chave)
-        print(f"✅ Chave guardada em {ARQUIVO} (só neste computador)\n")
 
     if args.provider == "openai":
         success, message = test_openai(chave)
@@ -167,11 +167,20 @@ def main():
     if success:
         print(f"✅ API funcionando!")
         print(f"   Resposta: {message}\n")
+        if nova:
+            gravar_chave(args.provider, chave)
+            print(f"✅ Chave guardada em {ARQUIVO} (só neste computador)\n")
         print("Proxima etapa:")
         print("  python3 setup/test_agent.py\n")
     else:
         print(f"❌ Erro na API:")
         print(f"   {message.replace(chave, '***')}\n")
+        anterior = next((n for p, n in NOMES.items() if ler_chave(p)), None) if nova else None
+        if anterior:
+            print(f"A chave nova não foi guardada. A do {anterior}, que já estava neste computador, "
+                  "continua valendo.\n")
+        elif nova:
+            print("A chave não foi guardada.\n")
         print("Se a chave estiver errada, rode de novo com --nova-chave.\n")
         sys.exit(1)
 
