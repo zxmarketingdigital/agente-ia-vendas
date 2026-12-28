@@ -12,11 +12,22 @@ import json
 import urllib.request
 import urllib.error
 from datetime import datetime
+from pathlib import Path
+
+
+def _ler_chave() -> str:
+    """A chave fica em chave-ia.env, ao lado deste arquivo (gravada por setup/test_api.py)."""
+    try:
+        linhas = Path(__file__).with_name("chave-ia.env").read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return ""
+    return next((l.split("=", 1)[1].strip() for l in linhas if l.startswith("AI_API_KEY=")), "")
+
 
 # Configurações ({{placeholders}} preenchidos durante setup)
 AI_PROVIDER = "{{AI_PROVIDER}}"          # "openai" | "gemini" | "anthropic"
 AI_MODEL = "{{AI_MODEL}}"                # gpt-5.4-mini | gemini-2.5-flash | claude-opus-4-6
-AI_API_KEY = "{{AI_API_KEY}}"            # Sua chave de API
+AI_API_KEY = _ler_chave()                # NÃO escreva a chave aqui: ela vem de chave-ia.env
 
 CHECKOUT_LINK = "{{CHECKOUT_LINK}}"      # Link de compra
 SYSTEM_PROMPT = """{{SYSTEM_PROMPT}}"""  # Prompt BANT gerado automaticamente

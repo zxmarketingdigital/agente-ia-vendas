@@ -130,12 +130,23 @@ preencher `{{AI_PROVIDER}}` e `{{AI_MODEL}}` na Etapa 6, sem trocar por outro:
 | B) Google Gemini | `gemini` | `gemini-2.5-flash` | Sim (o próprio Gemini) |
 | C) Anthropic Claude | `anthropic` | `claude-opus-4-6` | Não (a API da Anthropic não transcreve áudio) |
 
-Peça a API key e execute: `python3 setup/test_api.py --provider X --key Y`
+> 🔒 **A chave nunca passa pela conversa.** Não peça para colar a chave aqui, não a escreva em
+> comando nem em arquivo, e não abra `~/meu-agente/chave-ia.env` (só o teste e o agente leem).
+> Se o usuário colar a chave na conversa, não use: peça para apagar essa chave no site do
+> provedor, criar outra e colar só na página que vai abrir.
+
+Quando o usuário disser que já copiou a chave, avise: "Vou abrir uma página no seu navegador.
+Cole a chave lá e clique em Guardar. Não cole aqui na conversa." Então execute, com limite de
+**10 minutos** para o comando (ele espera o usuário):
+`python3 setup/test_api.py --provider X`
+
+- Se o comando disser que a área restrita bloqueou a página, peça autorização para rodá-lo fora dela.
+- Servidor sem navegador: o próprio usuário roda o mesmo comando com `--terminal`, no terminal dele, fora da conversa.
 
 - Chave começando com `AQ.` **é válida** (formato atual do AI Studio): valide normalmente com o `test_api.py`. Nunca recuse uma chave só pelo prefixo — o que decide é o teste.
 
 - Funcionar → confirme e avance
-- Erro 401 → "Essa chave parece incorreta. Pode conferir e colar de novo?"
+- Erro 401 → "Essa chave parece incorreta. Confira no site e copie de novo." Rode o mesmo comando com `--nova-chave`, que abre a página outra vez
 
 ---
 
@@ -227,7 +238,10 @@ Salve os arquivos gerados em (os módulos compartilhados mantêm o nome do templ
 - `~/meu-agente/sessions_template.py`
 - `~/meu-agente/agenda_template.py`
 - `~/meu-agente/audio_template.py`
-- `~/meu-agente/.env`
+- `~/meu-agente/.env` (sem a chave de IA)
+
+A chave de IA já está em `~/meu-agente/chave-ia.env`, gravada na Etapa 4: o agente lê de lá
+sozinho. Não abra, não copie e não recrie esse arquivo.
 
 Crie o diretório se necessário: `mkdir -p ~/meu-agente`
 

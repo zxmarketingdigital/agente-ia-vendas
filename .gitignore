@@ -2,6 +2,7 @@
 .env
 .env.local
 .env.*.local
+chave-ia.env*
 
 # Python
 __pycache__/

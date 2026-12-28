@@ -14,7 +14,6 @@ SETUP = REPO / "setup"
 PLACEHOLDERS_PADRAO = {
     "AI_PROVIDER": "openai",
     "AI_MODEL": "gpt-5.4-mini",
-    "AI_API_KEY": "sk-teste-nao-e-real",
     "CHECKOUT_LINK": "",
     "SYSTEM_PROMPT": "Prompt de teste.",
     "TRIGGER_EXACT": "Olá clínica",
@@ -43,6 +42,8 @@ def instalar_layout(destino: Path, valores: dict = None) -> Path:
         (destino / nome).write_text(
             renderizar(origem.read_text(encoding="utf-8"), v), encoding="utf-8"
         )
+    (destino / "chave-ia.env").write_text(
+        "AI_PROVIDER=openai\nAI_API_KEY=sk-teste-nao-e-real\n", encoding="utf-8")
     return destino
 
 

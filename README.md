@@ -120,7 +120,8 @@ agente-ia-vendas/
 │   ├── check_prerequisites.py         ← Verifica dependências
 │   ├── install_evolution.py           ← Instala Evolution API
 │   ├── connect_whatsapp.py            ← Conecta WhatsApp via QR Code
-│   ├── test_api.py                    ← Testa chave de IA
+│   ├── test_api.py                    ← Guarda e testa a chave de IA (fora da conversa)
+│   ├── chave_segura.py                ← Página local onde o aluno cola a chave
 │   ├── test_agent.py                  ← Simula conversa
 │   └── nichos.py                      ← Lista nichos e gera o prompt do seu negócio
 │
