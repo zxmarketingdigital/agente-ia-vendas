@@ -303,6 +303,79 @@ Se passar:
 
 ---
 
+## Etapa 8 — Google Agenda e Gmail (opcional)
+
+Ofereça **só** se o nicho for `clinica` ou `estetica` e a Etapa 7 já tiver passado. Pergunte:
+
+> "Seu agente já anota os agendamentos na planilha. Quer que ele também consulte e marque no seu
+> Google Agenda e mande um e-mail de confirmação? É grátis, leva uns 10 minutos e dá para
+> desligar quando quiser."
+
+Disse não, ou ficou em dúvida: pule para a Mensagem Final. Nada muda no agente.
+
+**Regras desta etapa:**
+- No lugar da barra de progresso, mostre `Etapa extra (opcional)`.
+- Nunca abra, leia ou mostre `~/meu-agente/google-agenda.json` nem o arquivo `client_secret...json`
+  baixado do Google. Se o usuário colar o conteúdo na conversa, não use: peça para apagar aquele
+  cliente no Google e criar outro.
+- Quem clica nas telas do Google é o usuário. Não clique, não aprove e não responda por ele.
+- `conectar` e `testar` esperam o usuário: rode com limite de **15 minutos** e fora da área
+  restrita (sandbox), porque eles abrem o navegador.
+- Só diga que funcionou depois do teste do passo 4 e do reinício do passo 5.
+- No Windows, use `python` no lugar de `python3`.
+
+**1. Criar a conexão:** `python3 setup/google_agenda.py abrir`
+O usuário entra com a conta Google da agenda do negócio, cria o projeto, cria o cliente e baixa o
+JSON (fica em Downloads). Não precisa de cartão nem de ativar cobrança.
+
+**2. Autorizar:** `python3 setup/google_agenda.py conectar`
+Mesma conta do passo 1, as duas caixas marcadas, Continuar.
+
+**3. Configurar:** pergunte, uma por vez, nome do negócio, dias e horários de atendimento,
+duração de cada atendimento, antecedência mínima e o WhatsApp que recebe os avisos (com 55 e DDD;
+tem que ser um número **diferente** do número do agente). Depois:
+```bash
+python3 setup/google_agenda.py configurar --negocio "Clínica Exemplo" --horario "seg-sex 08:00-12:00 13:00-18:00; sab 08:00-12:00" --duracao 60 --antecedencia 120 --whatsapp-dono 5585999990000
+```
+Fora do horário de Brasília, acrescente `--fuso` (ex.: `America/Manaus`). Mostre os horários
+livres que apareceram e pergunte se batem com a agenda.
+
+**4. Testar de verdade:** peça um e-mail de **outra conta** para receber o teste, dele ou de alguém que
+aceite. Não serve o e-mail da conta conectada nem um apelido dela: para a própria conta o Google envia sem
+perguntar, e o teste não provaria nada. Rode
+`python3 setup/google_agenda.py testar --email EMAIL_DE_OUTRA_CONTA`
+Cria um evento "TESTE do agente" e manda um e-mail. O Google mostra um pedido de aprovação no
+navegador: o usuário lê e escolhe **sempre permitir esta ferramenta** (*Always allow this tool*). Permitir uma
+vez, ou sempre só para aquele destinatário, não vale para os clientes. Peça para ele conferir o evento e o
+e-mail, e apagar o evento de teste. Só diga que o e-mail automático está ligado se o comando mostrou
+"E-mail automático liberado". Se mostrou DESLIGADO, siga o que ele orienta e repita.
+
+**5. Ligar:** `python3 setup/google_agenda.py ligar` e reinicie o agente:
+
+- **macOS:** `pkill -f meu-agente/watcher.py` e espere 15 segundos: o Mac abre o agente de novo sozinho.
+  Confira com `pgrep -fl meu-agente/watcher.py`.
+- **Linux:** `pkill -f meu-agente/watcher.py`, depois `nohup python3 ~/meu-agente/watcher.py >/dev/null 2>&1 &`
+- **Windows:** no PowerShell, o comando abaixo fecha o agente e o supervisor abre de novo em alguns
+  segundos. Se não voltar, reinicie o computador.
+  ```powershell
+  Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'py*' -and $_.CommandLine -like '*meu-agente*watcher.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+  ```
+
+Confirme com `python3 setup/google_agenda.py status` (módulo ligado e agenda respondendo).
+
+Avise o usuário, com estas palavras: "O Google guarda a permissão do e-mail por até 3 meses. Quando
+estiver perto de vencer, o agente avisa no seu WhatsApp como renovar. Se passar, ele continua
+marcando, só para de mandar o e-mail."
+
+Pediu para renovar: primeiro ele remove a permissão de enviar e-mail em
+<https://studio.workspace.google.com/settings>, depois você roda
+`python3 setup/google_agenda.py testar --so-email --email EMAIL_DE_OUTRA_CONTA`, com a mesma escolha do passo 4.
+
+Deu erro, quer desligar ou desinstalar: [docs/google-agenda-gmail.md](docs/google-agenda-gmail.md).
+Se não der para resolver na hora, siga sem o módulo: o agente continua com a planilha.
+
+---
+
 ## Mensagem Final
 
 Ao terminar tudo, mostre exatamente isto:

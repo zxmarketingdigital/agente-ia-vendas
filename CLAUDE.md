@@ -43,5 +43,5 @@
 ## Passo C — Execute o setup
 
 Leia **[`SETUP.md`](SETUP.md)** e execute da Etapa 1 até a Etapa 7, seguindo todas as
-regras de comportamento descritas lá. Comece rodando `python3 setup/check_prerequisites.py`
+regras de comportamento descritas lá. A Etapa 8 (Google Agenda e Gmail) é opcional. Comece rodando `python3 setup/check_prerequisites.py`
 (no Windows: `python setup\check_prerequisites.py`).

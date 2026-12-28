@@ -38,6 +38,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 from agent import handle_message, is_trigger, init_db, has_active_session
 import audio_template
 
+try:  # módulo opcional (setup/google_agenda.py). Sem ele, nada muda.
+    import google_agenda_template as google_agenda
+    google_agenda.COMPLETO  # última linha do módulo: arquivo cortado não chega nela
+except Exception as e:  # módulo estragado nunca derruba o agente
+    google_agenda = None
+    if getattr(e, "name", None) != "google_agenda_template":
+        logging.getLogger(__name__).error(f"📆 Google Agenda não carregou, seguindo só com a planilha: {e}")
+
 # ── Configuração (preenchida pelo setup) ──────────────────────────────────────
 EVOLUTION_URL = "http://localhost:8080"
 EVOLUTION_API_KEY = "{{EVOLUTION_API_KEY}}"
@@ -253,6 +261,9 @@ def watch():
                         logger.debug("⏭️  Não é trigger — ignorado")
                 except Exception as e:
                     logger.error(f"Erro ao processar mensagem: {e}\n{traceback.format_exc()}")
+
+            if google_agenda and google_agenda.ativo():
+                google_agenda.despachar_avisos(send_whatsapp)
 
             save_state(state)
             time.sleep(POLL_INTERVAL)
