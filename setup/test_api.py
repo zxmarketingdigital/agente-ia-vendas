@@ -139,7 +139,7 @@ def main():
     parser.add_argument("--nova-chave", action="store_true",
                         help="Pede a chave de novo (errada, vencida ou trocada)")
     parser.add_argument("--terminal", action="store_true",
-                        help="Servidor sem navegador: o próprio aluno roda no terminal dele")
+                        help="IA: somente em servidor sem navegador, com entrada privada fora da conversa e dos logs")
 
     args = parser.parse_args()
 

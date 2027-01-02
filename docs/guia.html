@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agente IA de Vendas — ZX LAB</title>
+<title>Agente IA de Vendas | ZX LAB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -339,48 +339,11 @@ section:last-of-type { border-bottom: none; }
 
 .flow-arr { color: var(--accent-purple); font-size: 1.2rem; opacity: 0.5; }
 
-/* ── TERMINAL / CODE ── */
-.terminal {
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 12px;
-  overflow: hidden;
-  margin: 24px 0;
-  page-break-inside: avoid;
-}
-
-.terminal-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-  background: rgba(255,255,255,0.03);
-  border-bottom: 1px solid #30363d;
-}
-
-.terminal-title {
-  flex: 1;
-  text-align: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
-  color: var(--text-muted);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.terminal-body {
-  padding: 20px 24px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
-  line-height: 1.9;
-}
-
-.t-comment { color: #6e7681; }
-.t-prompt { color: #10b981; }
-.t-cmd { color: #e6edf3; }
-.t-url { color: #79c0ff; }
-.t-highlight { color: #a78bfa; font-weight: 600; }
-.t-line { display: block; }
+.setup-steps { padding-inline-start: 1.5em; color: var(--text-secondary); }
+.setup-steps > li + li { margin-top: 12px; }
+.setup-steps strong { color: var(--text-primary); }
+.setup-steps a { color: var(--accent-amber); }
+.setup-message { overflow-wrap: anywhere; }
 
 /* ── DIALOGUE ── */
 .dialogue {
@@ -758,7 +721,7 @@ footer span { color: var(--accent-purple); }
 <!-- NAV -->
 <nav>
   <div class="nav-logo"><span>ZX</span> LAB</div>
-  <div class="nav-right mono">Agente IA de Vendas — v1.0</div>
+  <div class="nav-right mono">Agente IA de Vendas · v1.0</div>
 </nav>
 
 <!-- ══ HERO ══ -->
@@ -767,7 +730,7 @@ footer span { color: var(--accent-purple); }
   <div class="hero-grid"></div>
 
   <div class="hero-badge">
-    <div class="badge">Workshop Prático — Setup em 15 min</div>
+    <div class="badge">Workshop Prático · Setup em 15 min</div>
   </div>
 
   <h1>
@@ -779,7 +742,7 @@ footer span { color: var(--accent-purple); }
   <p class="hero-sub">
     Você responde algumas perguntas.<br>
     <strong>A IA que você escolher instala, configura e ativa tudo por você.</strong><br>
-    Claude Code ou Codex — sem digitar comandos, sem código.
+    Use o aplicativo do Claude na aba Code ou o ChatGPT com Codex.
   </p>
 
   <div class="hero-mockup">
@@ -787,7 +750,7 @@ footer span { color: var(--accent-purple); }
       <div class="dot dot-r"></div>
       <div class="dot dot-y"></div>
       <div class="dot dot-g"></div>
-      <div class="mockup-title">Claude Code — setup em andamento</div>
+      <div class="mockup-title">Aplicativo do Claude · Aba Code</div>
     </div>
     <div class="mockup-body">
       <div class="chat-row bot">
@@ -829,16 +792,16 @@ footer span { color: var(--accent-purple); }
 <section>
   <div class="section-badge"><div class="badge">Visão Geral</div></div>
   <h2 class="section-title">Como funciona o setup</h2>
-  <p class="section-sub">A IA de terminal que você escolher conduz uma conversa guiada — ela instala, configura e testa tudo enquanto você responde perguntas simples. O roteiro é o mesmo nas duas: <strong>Claude Code</strong> ou <strong>Codex</strong>. Instale sempre no esforço alto: <strong>Opus</strong> com esforço <strong>High</strong> no Claude Code, ou o modelo padrão do Codex com esforço <strong>High</strong>.</p>
+  <p class="section-sub">Abra a pasta do kit no aplicativo do <strong>Claude, aba Code</strong>, ou no <strong>ChatGPT com Codex</strong>. A IA instala, configura e testa o agente. Você responde às perguntas e autoriza as ações quando o aplicativo pedir.</p>
 
   <div class="flow">
-    <div class="flow-step"><span class="flow-icon">📋</span><span class="flow-name">1 comando<br>no terminal</span></div>
+    <div class="flow-step"><span class="flow-icon">📁</span><span class="flow-name">Abra a pasta<br>no aplicativo</span></div>
     <span class="flow-arr">→</span>
-    <div class="flow-step"><span class="flow-icon">💬</span><span class="flow-name">A IA abre<br>e apresenta</span></div>
+    <div class="flow-step"><span class="flow-icon">💬</span><span class="flow-name">Peça para baixar<br>o kit</span></div>
     <span class="flow-arr">→</span>
-    <div class="flow-step"><span class="flow-icon">✍️</span><span class="flow-name">Você responde<br>perguntas</span></div>
+    <div class="flow-step"><span class="flow-icon">✍️</span><span class="flow-name">Escreva<br>INICIAR SETUP</span></div>
     <span class="flow-arr">→</span>
-    <div class="flow-step"><span class="flow-icon">⚙️</span><span class="flow-name">Claude<br>configura tudo</span></div>
+    <div class="flow-step"><span class="flow-icon">⚙️</span><span class="flow-name">A IA configura<br>o agente</span></div>
     <span class="flow-arr">→</span>
     <div class="flow-step"><span class="flow-icon">🚀</span><span class="flow-name">Agente<br>no ar</span></div>
   </div>
@@ -847,85 +810,51 @@ footer span { color: var(--accent-purple); }
     <div class="card">
       <span class="card-icon">🤖</span>
       <div class="card-title">Zero comandos manuais</div>
-      <div class="card-text">A IA instala Evolution API, conecta WhatsApp, testa a IA e gera o agente — tudo por conta própria enquanto conversa com você.</div>
+      <div class="card-text">A IA instala Evolution API, conecta WhatsApp, testa a IA e gera o agente · tudo por conta própria enquanto conversa com você.</div>
     </div>
     <div class="card">
       <span class="card-icon">🎯</span>
       <div class="card-title">IA treinada no seu produto</div>
-      <div class="card-text">Cole o conteúdo da sua LP e a IA gera um prompt BANT personalizado — o agente aprende sobre seu produto automaticamente.</div>
+      <div class="card-text">Conte como seu produto funciona. A IA usa essas informações para preparar as respostas do agente.</div>
     </div>
     <div class="card">
       <span class="card-icon">📱</span>
       <div class="card-title">Responde em 2-3 segundos</div>
-      <div class="card-text">Lead envia a trigger phrase → agente detecta → responde de forma consultiva → envia link de checkout quando identifica intenção de compra.</div>
+      <div class="card-text">A pessoa envia a frase de entrada. O agente responde e envia o link de compra quando identifica interesse.</div>
     </div>
     <div class="card">
       <span class="card-icon">🔒</span>
       <div class="card-title">Roda no seu computador</div>
-      <div class="card-text">Evolution API open-source (com banco Postgres próprio, criado automaticamente no Docker) no seu computador. Zero custo de servidor. O histórico fica no seu computador; para a IA responder, o texto das conversas vai para o provedor que você escolheu (OpenAI, Google Gemini ou Anthropic), e o áudio também, se você ligar a transcrição (OpenAI ou Google).</div>
+      <div class="card-text">A Evolution API conecta seu agente ao WhatsApp e roda no Docker. O histórico fica no seu computador. Para responder, o agente envia o texto ao serviço de IA que você escolheu. Se ativar a transcrição, o agente também envia o áudio para a OpenAI ou o Google.</div>
     </div>
   </div>
 </section>
 
-<!-- ══ O ÚNICO COMANDO ══ -->
+<!-- ══ COMO COMEÇAR ══ -->
 <section class="page-break">
   <div class="step-header">
     <div class="step-num">01</div>
     <div class="step-info">
-      <div class="step-kicker">O único passo manual</div>
-      <div class="step-title">Clone e abra — a IA faz o resto</div>
-      <div class="step-time">⏱ 1 minuto</div>
+      <div class="step-kicker">Primeiros passos</div>
+      <div class="step-title">Como começar pelo aplicativo</div>
     </div>
   </div>
 
-  <p style="color:var(--text-secondary); margin-bottom: 24px;">Este é o <strong style="color:var(--text-primary)">único comando</strong> de todo o processo. Escolha <strong style="color:var(--text-primary)">uma</strong> das duas IAs e cole as 4 linhas dela no terminal — a primeira <strong style="color:var(--text-primary)">instala a IA</strong> (sem ela o comando não existe no seu terminal) e as outras abrem o setup na pasta certa.</p>
-
-  <div class="terminal">
-    <div class="terminal-bar">
-      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
-      <div class="terminal-title">Terminal — copie e cole as 4 linhas da SUA IA</div>
-    </div>
-    <div class="terminal-body">
-      <span class="t-line"><span class="t-comment"># Claude Code (recomendado) — exige assinatura Claude Pro (~US$20/mês)</span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">npm install -g <span class="t-highlight">@anthropic-ai/claude-code</span></span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">git clone <span class="t-url">https://github.com/zxmarketingdigital/agente-ia-vendas.git</span></span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">cd agente-ia-vendas</span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd"><span class="t-highlight">claude --model opus --effort high</span></span></span>
-      <span class="t-line">&nbsp;</span>
-      <span class="t-line"><span class="t-comment"># Codex</span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">npm install -g <span class="t-highlight">@openai/codex</span></span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">git clone <span class="t-url">https://github.com/zxmarketingdigital/agente-ia-vendas.git</span></span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">cd agente-ia-vendas</span></span>
-      <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd"><span class="t-highlight">codex -c model_reasoning_effort=high</span></span></span>
-    </div>
-  </div>
-
-  <div class="callout success">
-    <span class="callout-icon">✅</span>
-    <div class="callout-body">
-      Quando a IA abrir, ela lê o roteiro do produto automaticamente (<strong>CLAUDE.md</strong> ou <strong>AGENTS.md</strong>, conforme a que você escolheu) e já começa dizendo: <em>"Oi! Vou criar seu agente de vendas agora..."</em> — sem você precisar pedir nada. <strong>Se em vez disso aparecer só a tela de boas-vindas da IA</strong>, ela está esperando você: digite <strong>INICIAR SETUP</strong> e aperte Enter.
-    </div>
-  </div>
-
-  <div class="callout warning">
-    <span class="callout-icon">🛑</span>
-    <div class="callout-body">
-      <strong>O <code>cd agente-ia-vendas</code> não é opcional</strong> — é aqui que mais gente trava. Se você abrir a IA fora dessa pasta, ela não encontra o roteiro do produto e começa a <em>inventar um bot do zero</em>: pergunta qual biblioteca usar, roda <code>npm init</code>, desenha arquitetura. Se isso acontecer, feche com <code>/exit</code> e cole a linha inteira de novo.
-    </div>
-  </div>
-
-  <div class="callout warning">
-    <span class="callout-icon">🔁</span>
-    <div class="callout-body">
-      Já colou esse comando antes e a pasta <strong>agente-ia-vendas</strong> já existe no seu computador? Sem problema — pode colar de novo, ele pula o clone e só continua de onde parou.
-    </div>
-  </div>
+  <ol class="setup-steps">
+    <li><strong>Instale um aplicativo.</strong> Escolha o <a href="https://claude.com/download">Claude</a>, com a aba <strong>Code</strong>, ou o <a href="https://chatgpt.com/download">ChatGPT</a>, com o <strong>Codex</strong>. Os dois têm versão para Mac e Windows. No Linux, o Claude está em teste no Ubuntu e no Debian. O ChatGPT com Codex está em teste no Ubuntu, Debian, Fedora e Arch. Para outro Linux, fale com a <a href="https://suporte.zxlab.com.br/hub">IA de Suporte</a>. Você pode abrir o aplicativo sem instalar o Node.js.</li>
+    <li><strong>Instale e abra o <a href="https://www.docker.com/products/docker-desktop">Docker Desktop</a>.</strong> Aguarde até ele ficar pronto. Se ele mostrar um aviso de WSL no Windows, informe o aviso à IA no aplicativo.</li>
+    <li><strong>Crie uma pasta nova e vazia</strong> no computador e abra essa pasta no aplicativo. No Claude, abra a aba <strong>Code</strong>, selecione o ambiente <strong>Local</strong> e clique em <strong>Open folder…</strong>. Escolha <strong>Opus</strong> com esforço <strong>alto</strong>. No ChatGPT, abra o <strong>Codex</strong>, selecione a pasta e escolha <strong>GPT-6-Sol</strong> com esforço <strong>alto</strong>.</li>
+    <li><strong>Envie esta frase na conversa.</strong>
+      <div class="callout info">
+        <div class="callout-body setup-message">Baixa este repositório direto nesta pasta, sem criar outra pasta dentro, lê o SETUP.md dele e me avisa quando estiver pronto para começar: https://github.com/zxmarketingdigital/agente-ia-vendas</div>
+      </div>
+    </li>
+    <li>Quando a IA avisar que os arquivos estão prontos, escreva <strong>INICIAR SETUP</strong> na mesma conversa.</li>
+  </ol>
 
   <div class="callout info">
-    <span class="callout-icon">⚠️</span>
-    <div class="callout-body">
-      Antes de colar, você precisa ter instalado o <strong>Node.js</strong> (é o que faz a CLI da IA funcionar), a <strong>CLI da IA escolhida</strong> e o <strong>Python</strong> — este último porque a verificação da Etapa 1 é um script Python, e sem ele a IA não consegue nem rodar o check. No macOS e no Linux o Python já vem instalado; na prática, só quem está no Windows precisa instalar. <strong>Git</strong> e <strong>Docker</strong> a IA confere na Etapa 1 e, se faltar algum, ela te dá o comando exato para o seu sistema antes de seguir.
-    </div>
+    <span class="callout-icon">↪</span>
+    <div class="callout-body">Se você já baixou o kit, selecione a pasta onde está o arquivo <strong>SETUP.md</strong> e escreva <strong>INICIAR SETUP</strong>. Se a IA começar a propor um agente do zero, confira se abriu essa pasta.</div>
   </div>
 </section>
 
@@ -936,41 +865,36 @@ footer span { color: var(--accent-purple); }
     <div class="step-info">
       <div class="step-kicker">Setup guiado</div>
       <div class="step-title">Como é a conversa com a IA</div>
-      <div class="step-time">⏱ 10–15 minutos — você só responde</div>
+      <div class="step-time">⏱ 10–15 minutos · você só responde</div>
     </div>
   </div>
 
-  <p style="color:var(--text-secondary); margin-bottom: 24px;">Após abrir a IA, uma conversa guiada começa sozinha. O exemplo abaixo foi gravado no <strong style="color:var(--text-primary)">Claude Code</strong>, mas o roteiro é <strong style="color:var(--text-primary)">idêntico</strong> no Codex — as duas leem o mesmo <code>SETUP.md</code> do repositório.</p>
+  <p style="color:var(--text-secondary); margin-bottom: 24px;">Depois que você escreve <strong>INICIAR SETUP</strong>, a IA segue o roteiro. Veja um exemplo no aplicativo do Claude. No Codex, as etapas são as mesmas.</p>
 
   <div class="dialogue">
     <div class="dialogue-bar">
       <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
-      <div class="dialogue-title">Exemplo de conversa real de setup (Claude Code)</div>
+      <div class="dialogue-title">Exemplo de conversa na aba Code do Claude</div>
     </div>
     <div class="dialogue-body">
 
-      <div class="d-row ai">
-        <div class="d-bubble ai">Oi! 👋 Sou o Claude e vou criar seu agente de vendas no WhatsApp agora mesmo. Você não vai precisar digitar nenhum comando — eu faço tudo.<br><br>Posso começar verificando se tudo está instalado?</div>
-        <div class="d-label">Claude</div>
-      </div>
-
       <div class="d-row user">
-        <div class="d-bubble user">sim</div>
+        <div class="d-bubble user">INICIAR SETUP</div>
         <div class="d-label">Você</div>
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">✅ Python 3.12, Node 24, Docker e Git — tudo instalado!<br><br><span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#6ee7b7">▓▓░░░░░  Etapa 1 de 7</span><br><br>Agora vou instalar a Evolution API — o serviço gratuito que conecta ao WhatsApp. Leva ~3 minutos. Posso continuar?</div>
+        <div class="d-bubble ai">Oi! 👋 Vou configurar seu agente de vendas no WhatsApp. Primeiro, vou verificar o que já está instalado.</div>
         <div class="d-label">Claude</div>
       </div>
 
-      <div class="d-row user">
-        <div class="d-bubble user">pode</div>
-        <div class="d-label">Você</div>
+      <div class="d-row ai">
+        <div class="d-bubble ai">✅ Tudo instalado! Vou preparar a conexão com o WhatsApp.</div>
+        <div class="d-label">Claude</div>
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">✅ Evolution API instalada e rodando em localhost:8080!<br><br><span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#6ee7b7">▓▓▓▓░░░  Etapa 3 de 7</span><br><br>Agora vou conectar seu WhatsApp. Vou abrir um QR Code — você escaneia com o celular como o WhatsApp Web. Pronto?</div>
+        <div class="d-bubble ai">Vou abrir um QR Code. Escaneie com o celular, como no WhatsApp Web.</div>
         <div class="d-label">Claude</div>
       </div>
 
@@ -980,7 +904,7 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">✅ WhatsApp conectado!<br><br>Qual serviço de IA você quer usar?<br>A) OpenAI (recomendado) — gpt-5.4-mini<br>B) Google Gemini — gemini-2.5-flash<br>C) Anthropic Claude — claude-opus-4-6</div>
+        <div class="d-bubble ai">✅ WhatsApp conectado!<br><br>Qual serviço de IA você quer usar?<br>A) OpenAI (recomendado) · gpt-5.4-mini<br>B) Google Gemini · gemini-2.5-flash<br>C) Anthropic Claude · claude-opus-4-6</div>
         <div class="d-label">Claude</div>
       </div>
 
@@ -990,17 +914,32 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">Cole sua OpenAI API key (começa com sk-...):</div>
+        <div class="d-bubble ai">Quando copiar a chave da OpenAI no site, avise aqui.</div>
         <div class="d-label">Claude</div>
       </div>
 
       <div class="d-row user">
-        <div class="d-bubble user">sk-proj-••••••••••••••</div>
+        <div class="d-bubble user">Já copiei a chave.</div>
         <div class="d-label">Você</div>
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">✅ API funcionando!<br><br>Qual é o nome do seu produto ou serviço?</div>
+        <div class="d-bubble ai">Vou abrir uma página no seu navegador. Cole a chave lá e clique em <strong>Guardar</strong>. A chave nunca passa pela conversa.</div>
+        <div class="d-label">Claude</div>
+      </div>
+
+      <div class="d-row ai">
+        <div class="d-bubble ai">✅ Chave testada e guardada. Seu agente vai atender qual tipo de negócio?</div>
+        <div class="d-label">Claude</div>
+      </div>
+
+      <div class="d-row user">
+        <div class="d-bubble user">Vou vender um curso.</div>
+        <div class="d-label">Você</div>
+      </div>
+
+      <div class="d-row ai">
+        <div class="d-bubble ai">Qual é o nome do seu produto ou serviço?</div>
         <div class="d-label">Claude</div>
       </div>
 
@@ -1010,7 +949,7 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">Qual é o link de checkout?</div>
+        <div class="d-bubble ai">Qual é o link que a pessoa usa para comprar?</div>
         <div class="d-label">Claude</div>
       </div>
 
@@ -1020,17 +959,17 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">Cola o texto da sua landing page (ou me conta sobre o produto):</div>
+        <div class="d-bubble ai">Cole o texto da sua página de vendas (ou me conta sobre o produto):</div>
         <div class="d-label">Claude</div>
       </div>
 
       <div class="d-row user">
-        <div class="d-bubble user">[conteúdo da LP]</div>
+        <div class="d-bubble user">[texto da página de vendas]</div>
         <div class="d-label">Você</div>
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">✅ Criei os arquivos com um prompt BANT personalizado para o seu produto.<br><br><span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#6ee7b7">▓▓▓▓▓▓▓  Etapa 7 de 7 — CONCLUÍDO</span><br><br>🎉 <strong>Seu agente está no ar!</strong><br><br>Link para divulgar:<br><span style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:#a78bfa">wa.me/5585...?text=Olá%20tenho%20dúvida...</span><br><br>Compartilhe esse link nos seus stories e anúncios. Quando alguém clicar, o agente responde automaticamente.</div>
+        <div class="d-bubble ai">✅ Criei os arquivos com as informações do seu produto.<br><br><span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#6ee7b7">▓▓▓▓▓▓▓  Etapa 7 de 7 · CONCLUÍDO</span><br><br>🎉 <strong>Seu agente está no ar!</strong><br><br>Link para divulgar:<br><span style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:#a78bfa">wa.me/5585...?text=Olá%20tenho%20dúvida...</span><br><br>Compartilhe esse link nos seus stories e anúncios. Quando alguém clicar, o agente responde automaticamente.</div>
         <div class="d-label">Claude</div>
       </div>
 
@@ -1049,12 +988,12 @@ footer span { color: var(--accent-purple); }
     </div>
   </div>
 
-  <p style="color:var(--text-secondary); margin-bottom: 24px;">Quando alguém enviar a trigger phrase, o agente ativa em <strong style="color:var(--text-primary)">2-3 segundos</strong> e conduz uma conversa consultiva com metodologia BANT.</p>
+  <p style="color:var(--text-secondary); margin-bottom: 24px;">Quando alguém enviar a frase de entrada, o agente responde em <strong style="color:var(--text-primary)">2-3 segundos</strong> e faz perguntas para entender o que a pessoa precisa.</p>
 
   <div class="dialogue">
     <div class="dialogue-bar">
       <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
-      <div class="dialogue-title">WhatsApp — exemplo real</div>
+      <div class="dialogue-title">WhatsApp · exemplo real</div>
     </div>
     <div class="dialogue-body">
 
@@ -1064,8 +1003,8 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">Oi! 👋 Que ótimo! O Curso Agência IA 2026 é pra quem quer construir um negócio de IA do zero — do posicionamento até os primeiros clientes. Me conta, você já tem experiência com marketing digital ou está começando agora?</div>
-        <div class="d-label">Agente IA — 2s depois</div>
+        <div class="d-bubble ai">Oi! 👋 Que ótimo! O Curso Agência IA 2026 é pra quem quer construir um negócio de IA do zero · do posicionamento até os primeiros clientes. Me conta, você já tem experiência com marketing digital ou está começando agora?</div>
+        <div class="d-label">Agente IA · 2s depois</div>
       </div>
 
       <div class="d-row user">
@@ -1074,7 +1013,7 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">Perfeito — você está exatamente no perfil certo. Me diz: você está decidindo sozinho sobre esse investimento?</div>
+        <div class="d-bubble ai">Perfeito · você está exatamente no perfil certo. Me diz: você está decidindo sozinho sobre esse investimento?</div>
         <div class="d-label">Agente IA</div>
       </div>
 
@@ -1104,7 +1043,7 @@ footer span { color: var(--accent-purple); }
   <div class="callout info">
     <span class="callout-icon">💡</span>
     <div class="callout-body">
-      O agente identifica intenção de compra automaticamente e envia o checkout no momento certo — sem forçar, sem parecer spam. Toda conversa é salva em SQLite local para você consultar.
+      Em vendas de produtos digitais, o agente envia o link de compra quando percebe interesse. O histórico fica salvo no seu computador.
     </div>
   </div>
 </section>
@@ -1142,9 +1081,9 @@ footer span { color: var(--accent-purple); }
   </div>
 
   <table class="data-table">
-    <tr><th>Provedor</th><th>Onde pegar a API key</th></tr>
+    <tr><th>Serviço de IA</th><th>Onde criar a chave do agente</th></tr>
     <tr><td>OpenAI</td><td>platform.openai.com/api-keys</td></tr>
-    <tr><td>Google Gemini</td><td>aistudio.google.com/apikey — clique em <em>Create API key</em>. A chave nova do AI Studio começa com <code>AQ.</code> e funciona aqui; se uma chave antiga (<code>AIzaSy</code>) for recusada no teste, crie uma nova. Não precisa do Gemini CLI nem do Cloud Console</td></tr>
+    <tr><td>Google Gemini</td><td>aistudio.google.com/apikey. Clique em <em>Create API key</em>. A chave nova do AI Studio começa com <code>AQ.</code> e funciona aqui; se uma chave antiga (<code>AIzaSy</code>) for recusada no teste, crie uma nova.</td></tr>
     <tr><td>Anthropic</td><td>console.anthropic.com</td></tr>
   </table>
 
@@ -1153,57 +1092,32 @@ footer span { color: var(--accent-purple); }
   <h3 style="font-size:1rem; font-weight:700; color:var(--text-primary); margin-bottom:16px;">Resumo das etapas</h3>
 
   <table class="data-table">
-    <tr><th>Etapa</th><th>O que a IA faz por você</th><th>Tempo</th></tr>
-    <tr><td>0. As 4 linhas</td><td>Instala a IA (<code>npm install -g</code>) + git clone + cd + abre a IA (<code>claude --model opus --effort high</code> ou <code>codex -c model_reasoning_effort=high</code>) — o único bloco manual de todo o processo</td><td>2 min</td></tr>
-    <tr><td>1. Pré-requisitos</td><td>Verifica Python, Node, Docker e Git automaticamente</td><td>30s</td></tr>
-    <tr><td>2. Evolution API</td><td>Instala e sobe via Docker (pula se já estiver rodando)</td><td>3–5 min</td></tr>
-    <tr><td>3. WhatsApp</td><td>Gera QR Code — você só escaneia com o celular</td><td>2 min</td></tr>
-    <tr><td>4. API de IA</td><td>Você escolhe A/B/C e cola a key — a IA testa automaticamente</td><td>1 min</td></tr>
-    <tr><td>5. Produto</td><td>A IA pergunta o tipo de negócio (clínica, estética, delivery, imobiliária, loja ou produto digital) e gera o prompt pronto do seu nicho, ou o prompt BANT personalizado. Pergunta também se você quer transcrição de áudio</td><td>2 min</td></tr>
-    <tr><td>6. Ativar</td><td>Gera os arquivos, inicia o watcher, entrega o link de divulgação</td><td>1 min</td></tr>
+    <tr><th>Etapa</th><th>O que acontece</th></tr>
+    <tr><td>0. Pasta do kit</td><td>A IA confere se a pasta aberta no aplicativo contém o roteiro.</td></tr>
+    <tr><td>1. Pré-requisitos</td><td>A IA verifica Python, Node.js, Git e Docker. Se faltar algo, ela orienta a instalação ou instala para você.</td></tr>
+    <tr><td>2. Conexão</td><td>A IA prepara a Evolution API, que conecta o agente ao WhatsApp.</td></tr>
+    <tr><td>3. WhatsApp</td><td>A IA abre o QR Code. Você escaneia com o celular.</td></tr>
+    <tr><td>4. Serviço de IA</td><td>Você escolhe o serviço e cola a chave na página própria que a IA abrir no navegador. A IA testa e guarda a chave.</td></tr>
+    <tr><td>5. Produto</td><td>Você responde sobre o negócio. A IA prepara as instruções do agente e oferece a transcrição de áudio quando disponível.</td></tr>
+    <tr><td>6. Arquivos</td><td>A IA salva as configurações do seu produto.</td></tr>
+    <tr><td>7. Ativação</td><td>A IA testa o agente, inicia o atendimento e entrega o link de divulgação.</td></tr>
   </table>
 </section>
 
 <!-- ══ SE TRAVAR ══ -->
 <section class="page-break">
   <div class="section-badge"><div class="badge">Se travar</div></div>
-  <h2 class="section-title">Os 6 pontos que mais travam</h2>
-  <p class="section-sub">Todos já aconteceram com alunos reais. Se aparecer um destes, é só seguir a coluna da direita — não precisa abrir ticket.</p>
+  <h2 class="section-title">Se a instalação travar</h2>
+  <p class="section-sub">Conte à IA o que apareceu. Veja como resolver os avisos mais comuns.</p>
 
   <table class="data-table">
     <tr><th>O que você vê</th><th>Como resolver</th></tr>
-    <tr>
-      <td><code>'claude' não é reconhecido</code> / <code>command not found: claude</code> (vale igual para <code>codex</code>)</td>
-      <td>A IA não está instalada <em>ou</em> o terminal ainda está com o PATH antigo. Rode a <strong>primeira linha</strong> do bloco acima (<code>npm install -g …</code>), depois <strong>feche e reabra o terminal</strong> e cole a partir do <code>cd</code>. Para destravar na hora, sem fechar nada: <code>npx @anthropic-ai/claude-code</code> (ou <code>npx @openai/codex</code>).</td>
-    </tr>
-    <tr>
-      <td><code>npm: command not found</code> / <code>'npm' não é reconhecido</code></td>
-      <td>Falta o <strong>Node.js</strong> — é ele que traz o <code>npm</code>. Instale a versão <strong>LTS mais recente</strong> em <a href="https://nodejs.org" style="color:var(--accent-amber); text-decoration:underline">nodejs.org</a>, feche e reabra o terminal e cole as 4 linhas de novo (o Claude Code exige Node 22 ou mais novo).</td>
-    </tr>
-    <tr>
-      <td>A IA começa a <strong>planejar a arquitetura</strong> ou pergunta qual biblioteca usar (Baileys, etc.)</td>
-      <td>Você está na <strong>pasta errada</strong> — ela não achou o roteiro. Feche com <code>/exit</code> e cole a linha completa do passo 01 de novo.</td>
-    </tr>
-    <tr>
-      <td><code>Uncaught SyntaxError: Unexpected identifier</code> logo depois de <code>Welcome to Node.js</code></td>
-      <td>Você digitou <code>node</code> sozinho e caiu no console do Node (o prompt virou <code>&gt;</code>). Digite <code>.exit</code> e rode o comando de novo.</td>
-    </tr>
-    <tr>
-      <td><code>claude.ps1</code> / <code>codex.ps1 não pode ser carregado porque a execução de scripts foi desabilitada</code></td>
-      <td>Windows: o PowerShell bloqueia scripts por padrão. Abra o PowerShell <strong>normal</strong> (não precisa ser Administrador &mdash; <code>-Scope CurrentUser</code> altera só o seu perfil de usuário), rode <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, confirme com <code>S</code> e <strong>feche e reabra</strong> o terminal. Vale para <code>codex</code> e <code>claude</code>.</td>
-    </tr>
-    <tr>
-      <td><code>npm error code EACCES … permission denied, mkdir '/usr/local/lib/node_modules/…'</code></td>
-      <td>macOS/Linux: sem permissão na pasta global do npm. Instale o Node por <code>brew install node</code> (macOS) ou nvm (Linux) e repita — assim não precisa de permissão especial. Em último caso, rode o <code>npm install -g</code> com <code>sudo</code>. <strong>Não use <code>chown -R</code> em <code>/usr/local/bin</code></strong>: reescreve o dono de programas sem relação com o npm.</td>
-    </tr>
-    <tr>
-      <td>Janela do Mac pedindo acesso a <strong>Documentos</strong>, <strong>Área de Trabalho</strong> ou <strong>Downloads</strong></td>
-      <td>É permissão do macOS, não é a IA. Clique em <strong>Permitir</strong>. Se já negou: Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas.</td>
-    </tr>
-    <tr>
-      <td><code>Do you trust the files in this folder?</code></td>
-      <td>Checagem de segurança da própria IA. Confirme <strong>Yes, I trust this folder</strong> — desde que o <code>cd agente-ia-vendas</code> tenha funcionado.</td>
-    </tr>
+    <tr><td>O aplicativo pede para entrar</td><td>Entre com a sua conta e volte à conversa do kit.</td></tr>
+    <tr><td>O aplicativo pede para confiar na pasta</td><td>Confirme só se reconhecer a pasta que você selecionou para o kit.</td></tr>
+    <tr><td>A IA parece estar criando outro agente</td><td>Abra no aplicativo a pasta onde está o SETUP.md e escreva <strong>INICIAR SETUP</strong>.</td></tr>
+    <tr><td>A IA diz que falta Python, Node.js ou Git</td><td>A IA tenta instalar. Se o sistema pedir permissão, autorize. Se a IA indicar um instalador oficial, siga as telas dele. No Python para Windows, marque <strong>Add python.exe to PATH</strong>. Se a IA pedir, feche e reabra o aplicativo na mesma pasta.</td></tr>
+    <tr><td>O Docker Desktop mostra um aviso de WSL no Windows</td><td>Avise a IA pelo aplicativo. Ela ativa ou atualiza esse recurso do Windows. Clique em <strong>Sim</strong> na janela de permissão. Reinicie quando a IA pedir. Depois, reabra o Docker Desktop e retome na mesma pasta para a IA verificar novamente.</td></tr>
+    <tr><td>O Mac pede acesso à pasta</td><td>Clique em <strong>Permitir</strong>. Se já negou, abra <strong>Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas</strong> e permita o acesso para o Claude ou o ChatGPT.</td></tr>
   </table>
 
   <div class="callout info">
@@ -1218,7 +1132,7 @@ footer span { color: var(--accent-purple); }
 <section class="page-break">
   <div class="section-badge"><div class="badge">Roadmap</div></div>
   <h2 class="section-title">O que vem por aí</h2>
-  <p class="section-sub">Atualizações gratuitas — basta rodar <code style="font-family:'JetBrains Mono',monospace; background:var(--bg-card); padding:2px 8px; border-radius:4px; font-size:0.85em;">git pull</code> na pasta do projeto.</p>
+  <p class="section-sub">Para atualizar, abra a pasta do kit no aplicativo e envie na conversa: <strong>Atualize os arquivos do kit nesta pasta. Confira minhas alterações locais antes de atualizar.</strong></p>
 
   <div class="versions-grid">
     <div class="version-card active">
@@ -1236,7 +1150,7 @@ footer span { color: var(--accent-purple); }
       </ul>
     </div>
     <div class="version-card">
-      <div class="v-num">v1.1 — Em breve</div>
+      <div class="v-num">v1.1 · Em breve</div>
       <div class="v-title">Widget LP</div>
       <ul class="v-list">
         <li>Chat flutuante no site</li>
@@ -1246,7 +1160,7 @@ footer span { color: var(--accent-purple); }
       </ul>
     </div>
     <div class="version-card">
-      <div class="v-num">v1.2 — Em breve</div>
+      <div class="v-num">v1.2 · Em breve</div>
       <div class="v-title">CRM Dashboard</div>
       <ul class="v-list">
         <li>Leads WhatsApp + Widget</li>
@@ -1271,14 +1185,14 @@ footer span { color: var(--accent-purple); }
       <strong>Este guia é a visão geral.</strong> O passo a passo completo, com os prints de cada
       tela e as instruções de instalação por sistema operacional, fica na página oficial:
       <a href="https://zxlab.com.br/instalar-agente-ia" style="color:var(--accent-amber); text-decoration:underline"><strong>zxlab.com.br/instalar-agente-ia</strong></a>. E o roteiro que a IA segue durante o
-      setup é o <code>SETUP.md</code> do repositório — é lá que qualquer correção é feita.
+      setup é o <code>SETUP.md</code> do repositório · é lá que qualquer correção é feita.
     </div>
   </div>
 </section>
 
 <footer>
-  <div>Produto criado por <span>ZX LAB</span> — github.com/zxmarketingdigital/agente-ia-vendas</div>
-  <div style="margin-top:8px; opacity:0.4">Para salvar como PDF: Cmd+P → Salvar como PDF → Sem margens</div>
+  <div>Produto criado por <span>ZX LAB</span> · github.com/zxmarketingdigital/agente-ia-vendas</div>
+  <div style="margin-top:8px; opacity:0.4">Para salvar como PDF, abra a opção de impressão do navegador e selecione Salvar como PDF.</div>
 </footer>
 
 </body>

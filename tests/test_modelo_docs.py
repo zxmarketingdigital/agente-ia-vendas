@@ -16,13 +16,12 @@ def ler(rel):
 
 
 class ModeloDocsTest(unittest.TestCase):
-    def test_comando_do_codex_sem_modelo_fixo(self):
+    def test_codex_usa_modelo_e_esforco_no_aplicativo(self):
+        for rel in ("README.md", "docs/prerequisitos.md", "docs/guia.html"):
+            with self.subTest(documento=rel):
+                self.assertRegex(ler(rel), r"GPT-6-Sol.{0,40}esforço.{0,20}alto")
         for rel in DOCS:
-            self.assertNotIn("gpt-6", ler(rel), f"{rel} cita um modelo do Codex fixo")
-            self.assertNotIn("-m gpt", ler(rel), rel)
-
-    def test_readme_usa_codex_com_esforco_alto(self):
-        self.assertIn("codex -c model_reasoning_effort=high", ler("README.md"))
+            self.assertNotRegex(ler(rel), r"(?i)-m\s+gpt|model_reasoning_effort", rel)
 
     def test_modelo_do_agente_confere_com_test_api(self):
         test_api = ler("setup/test_api.py")
