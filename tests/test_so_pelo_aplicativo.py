@@ -56,6 +56,12 @@ def ler(caminho):
     return (REPO / caminho).read_text(encoding="utf-8")
 
 
+def sem_avisos_do_windows(texto):
+    """Os avisos de WSL e virtualização são a única parte fora do aplicativo."""
+    inicio = texto.index("### Avisos do Docker Desktop no Windows")
+    return texto[:inicio] + texto[texto.index("\n## ", inicio):]
+
+
 def texto_do_guia():
     parser = TextoVisivel()
     parser.feed(ler("docs/guia.html"))
@@ -67,7 +73,7 @@ class SoPeloAplicativoTest(unittest.TestCase):
     def test_documentacao_do_comprador_sem_instrucoes_de_terminal(self):
         documentos = {
             "README.md": ler("README.md"),
-            "docs/prerequisitos.md": ler("docs/prerequisitos.md"),
+            "docs/prerequisitos.md": sem_avisos_do_windows(ler("docs/prerequisitos.md")),
             "docs/guia.html": texto_do_guia(),
             "docs/nichos-agenda-audio.md": ler("docs/nichos-agenda-audio.md"),
         }
@@ -88,12 +94,12 @@ class SoPeloAplicativoTest(unittest.TestCase):
         self.assertIn("A chave nunca passa pela conversa.", guia)
         self.assertNotIn("sk-proj-", guia)
 
-    def test_wsl_e_executado_pela_ia_nos_tres_caminhos_do_docker(self):
+    def test_avisos_de_wsl_e_virtualizacao_no_windows(self):
         casos = {
-            "WSL is not installed": "IA: execute a instalacao ou atualizacao do WSL",
-            "There was a problem with WSL": "IA: execute a instalacao ou atualizacao do WSL",
-            "Virtualization support not detected": "a IA ativa o WSL se necessario",
-            "Docker daemon is not running": "a IA executa a instalacao ou",
+            "WSL is not installed": "2) Rode: wsl --install",
+            "There was a problem with WSL": "2) Rode: wsl --install",
+            "Virtualization support not detected": "'Intel VT-x' / 'AMD-V' / 'SVM Mode'",
+            "Docker daemon is not running": "rode 'wsl --install' no",
         }
         for erro, instrucao in casos.items():
             with self.subTest(erro=erro):
@@ -105,18 +111,11 @@ class SoPeloAplicativoTest(unittest.TestCase):
                         redirect_stdout(saida), self.assertRaises(SystemExit) as encerramento:
                     prerequisitos.main()
                 self.assertEqual(encerramento.exception.code, 1)
-                mensagem = saida.getvalue()
-                self.assertIn(instrucao, mensagem)
-                self.assertIn("'Sim'", mensagem)
-                self.assertRegex(mensagem, r"IA verifica o Docker (?:de novo|novamente)")
-                self.assertNotRegex(mensagem, TERMOS_PROIBIDOS)
-                self.assertNotRegex(mensagem, r"(?i)executar como administrador|rode:\s*wsl")
+                self.assertIn(instrucao, saida.getvalue())
 
-    def test_roteiro_do_wsl_usa_permissao_do_windows(self):
-        roteiro = ler("SETUP.md")
-        prefixo = "Start-Process wsl.exe -ArgumentList "
-        for argumentos in ("'--install','--no-distribution'", "'--update'"):
-            self.assertIn(prefixo + argumentos + " -Verb RunAs -Wait", roteiro)
+    def test_linux_nao_precisa_do_docker_desktop(self):
+        for conteudo in (ler("README.md"), ler("docs/prerequisitos.md"), texto_do_guia()):
+            self.assertRegex(conteudo, r"(?i)não precisa instalar o Docker Desktop")
 
 
 if __name__ == "__main__":

@@ -842,7 +842,7 @@ footer span { color: var(--accent-purple); }
 
   <ol class="setup-steps">
     <li><strong>Instale um aplicativo.</strong> Escolha o <a href="https://claude.com/download">Claude</a>, com a aba <strong>Code</strong>, ou o <a href="https://chatgpt.com/download">ChatGPT</a>, com o <strong>Codex</strong>. Os dois têm versão para Mac e Windows. No Linux, o Claude está em teste no Ubuntu e no Debian. O ChatGPT com Codex está em teste no Ubuntu, Debian, Fedora e Arch. Para outro Linux, fale com a <a href="https://suporte.zxlab.com.br/hub">IA de Suporte</a>. Você pode abrir o aplicativo sem instalar o Node.js.</li>
-    <li><strong>Instale e abra o <a href="https://www.docker.com/products/docker-desktop">Docker Desktop</a>.</strong> Aguarde até ele ficar pronto. Se ele mostrar um aviso de WSL no Windows, informe o aviso à IA no aplicativo.</li>
+    <li><strong>Prepare o Docker.</strong> No Mac e no Windows, instale e abra o <a href="https://www.docker.com/products/docker-desktop">Docker Desktop</a> e aguarde até ele ficar pronto. No Linux, não precisa instalar o Docker Desktop: a IA prepara o Docker durante a configuração.</li>
     <li><strong>Crie uma pasta nova e vazia</strong> no computador e abra essa pasta no aplicativo. No Claude, abra a aba <strong>Code</strong>, selecione o ambiente <strong>Local</strong> e clique em <strong>Open folder…</strong>. Escolha <strong>Opus</strong> com esforço <strong>alto</strong>. No ChatGPT, abra o <strong>Codex</strong>, selecione a pasta e escolha <strong>GPT-6-Sol</strong> com esforço <strong>alto</strong>.</li>
     <li><strong>Envie esta frase na conversa.</strong>
       <div class="callout info">
@@ -904,7 +904,7 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">✅ WhatsApp conectado!<br><br>Qual serviço de IA você quer usar?<br>A) OpenAI (recomendado) · gpt-5.4-mini<br>B) Google Gemini · gemini-2.5-flash<br>C) Anthropic Claude · claude-opus-4-6</div>
+        <div class="d-bubble ai">✅ WhatsApp conectado!<br><br>Qual serviço de IA você quer usar?<br>A) OpenAI (recomendado), gpt-5.4-mini<br>B) Google Gemini, gemini-2.5-flash<br>C) Anthropic Claude, claude-opus-4-6</div>
         <div class="d-label">Claude</div>
       </div>
 
@@ -969,7 +969,7 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">✅ Criei os arquivos com as informações do seu produto.<br><br><span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#6ee7b7">▓▓▓▓▓▓▓  Etapa 7 de 7 · CONCLUÍDO</span><br><br>🎉 <strong>Seu agente está no ar!</strong><br><br>Link para divulgar:<br><span style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:#a78bfa">wa.me/5585...?text=Olá%20tenho%20dúvida...</span><br><br>Compartilhe esse link nos seus stories e anúncios. Quando alguém clicar, o agente responde automaticamente.</div>
+        <div class="d-bubble ai">✅ Criei os arquivos com as informações do seu produto.<br><br><span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#6ee7b7">▓▓▓▓▓▓▓  Etapa 7 de 7: CONCLUÍDO</span><br><br>🎉 <strong>Seu agente está no ar!</strong><br><br>Link para divulgar:<br><span style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:#a78bfa">wa.me/5585...?text=Olá%20tenho%20dúvida...</span><br><br>Compartilhe esse link nos seus stories e anúncios. Quando alguém clicar, o agente responde automaticamente.</div>
         <div class="d-label">Claude</div>
       </div>
 
@@ -1003,7 +1003,7 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">Oi! 👋 Que ótimo! O Curso Agência IA 2026 é pra quem quer construir um negócio de IA do zero · do posicionamento até os primeiros clientes. Me conta, você já tem experiência com marketing digital ou está começando agora?</div>
+        <div class="d-bubble ai">Oi! 👋 Que ótimo! O Curso Agência IA 2026 é pra quem quer construir um negócio de IA do zero, do posicionamento até os primeiros clientes. Me conta, você já tem experiência com marketing digital ou está começando agora?</div>
         <div class="d-label">Agente IA · 2s depois</div>
       </div>
 
@@ -1013,7 +1013,7 @@ footer span { color: var(--accent-purple); }
       </div>
 
       <div class="d-row ai">
-        <div class="d-bubble ai">Perfeito · você está exatamente no perfil certo. Me diz: você está decidindo sozinho sobre esse investimento?</div>
+        <div class="d-bubble ai">Perfeito, você está exatamente no perfil certo. Me diz: você está decidindo sozinho sobre esse investimento?</div>
         <div class="d-label">Agente IA</div>
       </div>
 
@@ -1116,7 +1116,7 @@ footer span { color: var(--accent-purple); }
     <tr><td>O aplicativo pede para confiar na pasta</td><td>Confirme só se reconhecer a pasta que você selecionou para o kit.</td></tr>
     <tr><td>A IA parece estar criando outro agente</td><td>Abra no aplicativo a pasta onde está o SETUP.md e escreva <strong>INICIAR SETUP</strong>.</td></tr>
     <tr><td>A IA diz que falta Python, Node.js ou Git</td><td>A IA tenta instalar. Se o sistema pedir permissão, autorize. Se a IA indicar um instalador oficial, siga as telas dele. No Python para Windows, marque <strong>Add python.exe to PATH</strong>. Se a IA pedir, feche e reabra o aplicativo na mesma pasta.</td></tr>
-    <tr><td>O Docker Desktop mostra um aviso de WSL no Windows</td><td>Avise a IA pelo aplicativo. Ela ativa ou atualiza esse recurso do Windows. Clique em <strong>Sim</strong> na janela de permissão. Reinicie quando a IA pedir. Depois, reabra o Docker Desktop e retome na mesma pasta para a IA verificar novamente.</td></tr>
+    <tr><td>O Docker Desktop mostra um aviso de WSL ou de virtualização no Windows</td><td>Siga o passo a passo dos <a href="https://github.com/zxmarketingdigital/agente-ia-vendas/blob/main/docs/prerequisitos.md#avisos-do-docker-desktop-no-windows">avisos do Docker Desktop no Windows</a>. Depois, volte à mesma pasta no aplicativo para a IA verificar novamente.</td></tr>
     <tr><td>O Mac pede acesso à pasta</td><td>Clique em <strong>Permitir</strong>. Se já negou, abra <strong>Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas</strong> e permita o acesso para o Claude ou o ChatGPT.</td></tr>
   </table>
 

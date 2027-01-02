@@ -5,7 +5,7 @@ Um **agente de vendas IA que responde no WhatsApp** sem código complicado. Setu
 ## ⚡ Como começar pelo aplicativo
 
 1. **Instale um aplicativo.** Escolha o [Claude](https://claude.com/download), com a aba **Code**, ou o [ChatGPT](https://chatgpt.com/download), com o **Codex**. Os dois têm versão para Mac e Windows. No Linux, o Claude está em teste no Ubuntu e no Debian. O ChatGPT com Codex está em teste no Ubuntu, Debian, Fedora e Arch. Para outro Linux, fale com a [IA de Suporte](https://suporte.zxlab.com.br/hub). Você pode abrir o aplicativo sem instalar o Node.js.
-2. **Instale e abra o [Docker Desktop](https://www.docker.com/products/docker-desktop).** Se o Docker mostrar um aviso de WSL no Windows, prossiga no aplicativo da IA com o aviso em mãos. A IA cuida da instalação ou atualização.
+2. **Prepare o Docker.** No Mac e no Windows, instale e abra o [Docker Desktop](https://www.docker.com/products/docker-desktop). Se ele mostrar um aviso de WSL ou de virtualização no Windows, siga os [avisos do Docker Desktop no Windows](docs/prerequisitos.md#avisos-do-docker-desktop-no-windows). No Linux, não precisa instalar o Docker Desktop: a IA prepara o Docker durante a configuração.
 3. **Crie uma pasta nova e vazia** no computador e abra essa pasta no aplicativo. No Claude, abra a aba **Code**, selecione o ambiente **Local** e clique em **Open folder…**. Escolha **Opus** com esforço **alto**. No ChatGPT, abra o **Codex**, selecione a pasta e escolha **GPT-6-Sol** com esforço **alto**.
 4. **Envie esta frase na conversa.**
 

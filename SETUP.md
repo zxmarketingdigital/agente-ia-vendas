@@ -93,28 +93,14 @@ No Linux, instale o Docker com o plugin `compose` pelo guia oficial
 (https://docs.docker.com/engine/install/). O pacote padrão do Ubuntu e do Debian não traz o
 `docker-compose-plugin`. Se precisar da senha, abra a janela do sistema.
 
-No Windows e no Mac, peça para abrir o **Docker Desktop** e aguardar até ele ficar pronto. Se o Docker pedir WSL
-no Windows, verifique na sessão da IA se o recurso já existe. Execute dentro da sessão:
+No Windows e no Mac, peça para abrir o **Docker Desktop** e aguardar até ele ficar pronto.
 
-```powershell
-Start-Process wsl.exe -ArgumentList '--install','--no-distribution' -Verb RunAs -Wait
-```
+Se o Docker avisar sobre WSL ou virtualização no Windows, siga a mensagem do verificador e a
+seção "Avisos do Docker Desktop no Windows" de `docs/prerequisitos.md`. Guie a pessoa um passo
+por vez. Essa é a única parte do roteiro que a pessoa faz fora do aplicativo. Depois do
+reinício, peça para abrir o Docker Desktop e retomar a conversa na mesma pasta.
 
-Se o WSL já existir e estiver desatualizado, execute:
-
-```powershell
-Start-Process wsl.exe -ArgumentList '--update' -Verb RunAs -Wait
-```
-
-Antes de executar, avise que o Windows vai pedir permissão e que a pessoa deve clicar em
-**Sim**. Peça que reinicie o computador quando a instalação ou atualização terminar. Depois
-do reinício, peça para abrir o Docker Desktop e retomar a conversa na mesma pasta. Rode o
-verificador e só confirme quando o Docker responder e o Compose V2 estiver disponível.
-
-Se o Docker indicar **Virtualization support not detected**, oriente pelos menus de
-configuração do computador (BIOS/UEFI). O nome da opção varia por fabricante, por exemplo
-**Intel VT-x**, **AMD-V** ou **SVM Mode**. Peça para salvar e voltar ao Windows. Depois, é a IA
-que ativa o WSL conforme as instruções acima, se necessário, e verifica novamente o Docker.
+Rode o verificador e só confirme quando o Docker responder e o Compose V2 estiver disponível.
 
 Quando tudo passar, avise: "✅ Tudo instalado! Vou preparar a conexão com o WhatsApp."
 
