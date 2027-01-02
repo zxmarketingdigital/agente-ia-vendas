@@ -95,11 +95,14 @@ class ChaveSeguraTest(unittest.TestCase):
         self.assertIsNone(chave)
         self.assertIn("tempo acabou", saida)
 
-    def test_sem_navegador_orienta_terminal(self):
+    def test_sem_navegador_orienta_a_ia_sobre_entrada_privada(self):
         saida = io.StringIO()
         with mock.patch.object(cs, "_sem_navegador", return_value=True), contextlib.redirect_stdout(saida):
             self.assertIsNone(cs.pedir_chave("T", "I"))
-        self.assertIn("--terminal", saida.getvalue())
+        mensagem = saida.getvalue()
+        self.assertIn("IA: consulte a Etapa 4", mensagem)
+        self.assertIn("--terminal somente com entrada privada", mensagem)
+        self.assertIn("fora da conversa e dos logs", mensagem)
 
     def test_area_restrita_bloqueia(self):
         saida = io.StringIO()

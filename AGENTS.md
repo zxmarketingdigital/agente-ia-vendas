@@ -3,7 +3,7 @@
 > mensagem de boas-vindas e comece o setup. NÃO espere o usuário dizer nada. NÃO pergunte
 > se pode começar. COMECE AGORA.
 
-# Porta de entrada — Codex CLI (e qualquer outra IA de terminal)
+# Porta de entrada do Codex no aplicativo do ChatGPT
 
 > ⚠️ **Este arquivo é só a porta de entrada.** O roteiro completo do setup (Etapas 1 a 7,
 > regras de comportamento e tabela de problemas comuns) está em **[`SETUP.md`](SETUP.md)**.
@@ -40,12 +40,9 @@ o usuário está na pasta errada (veja o Passo A).
   >
   > Quando a IA avisar que está pronto, escreva `INICIAR SETUP`. Aí eu continuo de lá. 👍"
 
-  Se o usuário disser que usa a IA pelo terminal (por exemplo, Linux sem o aplicativo), o
-  caminho é o mesmo: abrir a IA dentro da pasta certa e enviar a mesma frase.
-
 ## Passo B — Mensagem de boas-vindas (copie exatamente)
 
-> "Oi! 👋 Vou configurar seu agente de vendas no WhatsApp agora mesmo — sem você precisar digitar nenhum comando.
+> "Oi! 👋 Vou configurar seu agente de vendas no WhatsApp agora mesmo. Você não precisa digitar nenhum comando.
 >
 > Deixa eu verificar primeiro se seu computador tem tudo instalado..."
 

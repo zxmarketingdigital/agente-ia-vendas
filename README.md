@@ -2,171 +2,64 @@
 
 Um **agente de vendas IA que responde no WhatsApp** sem código complicado. Setup em 15 minutos.
 
-## ⚡ Quick Start
+## ⚡ Como começar pelo aplicativo
 
-Cole no terminal as três linhas da IA que você escolheu — ela faz o resto:
+1. **Instale um aplicativo.** Escolha o [Claude](https://claude.com/download), com a aba **Code**, ou o [ChatGPT](https://chatgpt.com/download), com o **Codex**. Os dois têm versão para Mac e Windows. No Linux, o Claude está em teste no Ubuntu e no Debian. O ChatGPT com Codex está em teste no Ubuntu, Debian, Fedora e Arch. Para outro Linux, fale com a [IA de Suporte](https://suporte.zxlab.com.br/hub). Você pode abrir o aplicativo sem instalar o Node.js.
+2. **Prepare o Docker.** No Mac e no Windows, instale e abra o [Docker Desktop](https://www.docker.com/products/docker-desktop). Se ele mostrar um aviso de WSL ou de virtualização no Windows, siga os [avisos do Docker Desktop no Windows](docs/prerequisitos.md#avisos-do-docker-desktop-no-windows). No Linux, não precisa instalar o Docker Desktop: a IA prepara o Docker durante a configuração.
+3. **Crie uma pasta nova e vazia** no computador e abra essa pasta no aplicativo. No Claude, abra a aba **Code**, selecione o ambiente **Local** e clique em **Open folder…**. Escolha **Opus** com esforço **alto**. No ChatGPT, abra o **Codex**, selecione a pasta e escolha **GPT-6-Sol** com esforço **alto**.
+4. **Envie esta frase na conversa.**
 
-```bash
-# Claude Code (recomendado) — exige assinatura Claude Pro (~US$20/mês)
-npm install -g @anthropic-ai/claude-code
-git clone https://github.com/zxmarketingdigital/agente-ia-vendas.git
-cd agente-ia-vendas
-claude --model opus --effort high
-```
+   > Baixa este repositório direto nesta pasta, sem criar outra pasta dentro, lê o SETUP.md dele e me avisa quando estiver pronto para começar: https://github.com/zxmarketingdigital/agente-ia-vendas
 
-```bash
-# Codex
-npm install -g @openai/codex
-git clone https://github.com/zxmarketingdigital/agente-ia-vendas.git
-cd agente-ia-vendas
-codex -c model_reasoning_effort=high
-```
+5. Quando a IA avisar que terminou de baixar os arquivos, escreva **INICIAR SETUP** na mesma conversa.
 
-> 🧠 **Instale sempre no esforço alto:** **Opus** com esforço **High** no Claude Code, e o
-> modelo padrão do Codex com esforço **High**. A última linha de cada bloco já abre a IA
-> assim. Esforço baixo erra mais no meio da instalação e deixa bug no agente.
-
-> **A primeira linha instala a IA — não pule.** Ela é o que faz o comando `claude`
-> (ou `codex`) existir no seu terminal. Se você já instalou antes, rodar de novo
-> não quebra nada: o `npm install -g` apenas atualiza.
->
-> **Erro `npm: command not found` ou `'npm' não é reconhecido`?** Falta o Node.js — instale
-> a versão **LTS mais recente** em [nodejs.org](https://nodejs.org) e cole as linhas de novo
-> (o Claude Code exige Node 22 ou mais novo).
->
-> **O Codex abriu com `The '...' model is not supported when using Codex with a ChatGPT account`?**
-> Quase sempre é o Codex instalado no seu computador numa versão antiga, que ainda não conhece o
-> modelo padrão atual. Atualize com `npm install -g @openai/codex@latest`, **feche e reabra o
-> terminal** e cole de novo a partir do `cd`. Se o erro continuar, confira com `codex --version`
-> se o número mudou (um Codex antigo instalado por outro caminho, como o Homebrew, pode estar
-> na frente). Se o mesmo erro aparecer, digite `/model` dentro do Codex e escolha um dos
-> modelos da lista.
->
-> **Instalou e o terminal ainda diz `'claude'` (ou `'codex'`) `não é reconhecido`?** É o PATH antigo da
-> sessão: **feche e reabra o terminal**, e cole a partir do `cd`. Atalho pra destravar na
-> hora: `npx @anthropic-ai/claude-code` (ou `npx @openai/codex`). Detalhes em [pré-requisitos](docs/prerequisitos.md).
-
-> **Funciona no macOS, no Linux e no Windows** (PowerShell, CMD ou Git Bash) — são três
-> linhas independentes de propósito, sem `&&` nem `2>/dev/null`, que não existem em todos
-> os terminais.
->
-> Já rodou isso antes e a pasta `agente-ia-vendas` já existe? Sem problema — cole de novo.
-> A primeira linha vai reclamar que a pasta já existe (`destination path already exists`),
-> **ignore esse aviso**: as duas linhas seguintes continuam normalmente de onde você parou.
-
-A IA abre automaticamente **dentro da pasta clonada** e conduz o setup por você.
-
-> 🔑 **Primeira vez abrindo a IA? Não aparece lugar para escrever — é o login.** O Codex mostra
-> um menu (*"Sign in with ChatGPT"*, *"Provide your own API key"*…): use as **setas do teclado**
-> para marcar **Sign in with ChatGPT**, aperte **Enter**, entre com sua conta ChatGPT no navegador
-> e **volte para o terminal**. Se perguntar se confia na pasta, escolha **1 (Yes)**. Só então
-> aparece a caixa de texto.
->
-> 👉 **Assim que ela abrir, digite `INICIAR SETUP` e aperte Enter.** Na maioria das vezes ela
-> já começa sozinha — se isso acontecer, ótimo, pode ignorar. Mas se você vir só a tela de
-> boas-vindas da IA,
-> é ela esperando você: digite `INICIAR SETUP` que o setup começa.
-
-> 🛑 **O `cd agente-ia-vendas` não é opcional.** Se você abrir a IA fora dessa pasta, ela
-> não encontra o roteiro do produto e começa a inventar um bot do zero (perguntando qual
-> biblioteca usar, rodando `npm init`, etc.). Se isso acontecer, feche com `/exit` e cole o
-> comando acima de novo.
+Se você já baixou o kit, abra a pasta onde está o arquivo `SETUP.md` e escreva **INICIAR SETUP**.
 
 ## 📋 O que você vai ter
 
 - ✅ Agente respondendo em tempo real no WhatsApp
-- ✅ IA treinada com seu conteúdo (BANT methodology)
-- ✅ **Prompts prontos por nicho:** clínica, estética, delivery, imobiliária e loja
+- ✅ IA configurada com as informações do seu negócio
+- ✅ **Instruções prontas por tipo de negócio:** clínica, estética, delivery, imobiliária e loja
 - ✅ **Agenda para clínica e estética:** a IA pega nome, procedimento, dia e hora e registra o agendamento
 - ✅ **Áudio vira texto** (opcional, ligado no setup): o cliente manda áudio e o agente responde
 - ✅ Histórico de conversas salvo localmente
-- ✅ Lead recebe checkout quando está pronto (produtos digitais)
+- ✅ O interessado recebe o link de compra quando está pronto (produtos digitais)
 - ✅ Sem servidor para contratar: o agente e a Evolution API rodam no seu computador (as respostas vêm do provedor de IA que você escolher)
 
-## 🏗️ Arquitetura
+## 🏗️ Como o agente funciona
 
-### Stack
-- **Evolution API** — Conexão com WhatsApp (open-source, gratuito)
-- **SQLite** — histórico de conversas do agente (a Evolution API usa Postgres próprio, criado automaticamente no Docker)
-- **Python 3.9+** — Lógica do agente
-- **Multi-IA** — OpenAI (`gpt-5.4-mini`), Google Gemini (`gemini-2.5-flash`) ou Anthropic (`claude-opus-4-6`)
+- A **Evolution API** conecta o agente ao WhatsApp. Ela roda no Docker e usa um banco de dados próprio.
+- O agente usa **Python 3.9 ou superior**. O histórico fica em um banco SQLite no seu computador.
+- Você escolhe o serviço que gera as respostas: OpenAI (`gpt-5.4-mini`), Google Gemini (`gemini-2.5-flash`) ou Anthropic (`claude-opus-4-6`).
 
-### Fluxo
+Uma mensagem com a frase de entrada inicia a conversa. O agente responde, registra o histórico e, no caso de um produto digital, envia o link de compra quando identifica interesse.
 
-```
-Usuário envia trigger
-    ↓
-Watcher detecta via Evolution API (polling a cada 3s)
-    ↓
-IA responde (BANT consultivo)
-    ↓
-Resposta enviada via Evolution API
-    ↓
-Conversa salva em SQLite (30 min TTL)
-    ↓
-Se purchase intent → envia checkout link
-```
+O [SETUP.md](SETUP.md) é o roteiro que a IA segue. O aplicativo do Claude lê o `CLAUDE.md`. O Codex no aplicativo do ChatGPT lê o `AGENTS.md`. Os dois apontam para o mesmo roteiro.
 
-## 📁 Estrutura
+## 📁 Onde estão os arquivos do kit
 
-```
-agente-ia-vendas/
-├── SETUP.md                           ← ROTEIRO CANÔNICO do setup (corrija aqui)
-├── CLAUDE.md                          ← porta de entrada do Claude Code  ─┬→ apontam p/ SETUP.md
-├── AGENTS.md                          ← porta de entrada do Codex CLI    ─┘
-├── README.md                          ← Documentação técnica
-│
-├── setup/
-│   ├── check_prerequisites.py         ← Verifica dependências
-│   ├── install_evolution.py           ← Instala Evolution API
-│   ├── connect_whatsapp.py            ← Conecta WhatsApp via QR Code
-│   ├── test_api.py                    ← Guarda e testa a chave de IA (fora da conversa)
-│   ├── chave_segura.py                ← Página local onde o aluno cola a chave
-│   ├── test_agent.py                  ← Simula conversa
-│   └── nichos.py                      ← Lista nichos e gera o prompt do seu negócio
-│
-├── templates/
-│   ├── whatsapp/
-│   │   ├── agent_template.py          ← Agente WhatsApp ({{placeholders}})
-│   │   ├── watcher_template.py        ← Watcher (polling messages.json)
-│   │   ├── launchagent_template.plist ← Auto-restart macOS
-│   │   └── watcher_supervisor_template.ps1 ← Auto-start e auto-restart Windows
-│   │
-│   ├── nichos/
-│   │   ├── nichos.json                ← Catálogo: nichos e perguntas de cada um
-│   │   └── *.md                       ← Prompt de cada nicho (clinica, estetica, delivery, imobiliaria, loja)
-│   │
-│   └── shared/
-│       ├── agent_core_template.py     ← Lógica IA (reutilizável)
-│       ├── sessions_template.py       ← SQLite operations
-│       ├── agenda_template.py         ← Registro de agendamentos (CSV)
-│       └── audio_template.py          ← Transcrição de áudio (opcional)
-│
-├── tests/                             ← Testes (python3 -m unittest discover -s tests)
-│
-└── docs/
-    ├── nichos-agenda-audio.md         ← Nichos, agenda e áudio
-    ├── prerequisitos.md               ← Requisitos por SO
-    └── guia.html                      ← Guia visual do setup
-```
+- `setup/` reúne as verificações, a instalação, a conexão com o WhatsApp e os testes da IA.
+- `templates/` contém os modelos de arquivos do agente e as perguntas por tipo de negócio.
+- `tests/` reúne os testes do kit.
+- `docs/` contém os guias para quem vai instalar e usar o agente.
 
 ## 🎯 Exemplo de Uso
 
-Seu lead envia:
+Um interessado envia:
 > "Olá! Tenho uma dúvida sobre o Plano IA 2026."
 
 Agente responde (2-3 segundos depois):
 > "Oi! 👋 Que legal! O Plano IA 2026 foi feito pra quem quer construir negócio de IA do zero. Qual é sua dúvida específica? Estou aqui pra ajudar."
 
-Depois de conversa consultiva (BANT):
-> "Ótimo! Passei todas as suas infos aqui. Deixa eu enviar nosso checkout pra você dar uma olhada:
+Depois de entender o que a pessoa precisa:
+> "Ótimo! Passei todas as suas infos aqui. Deixa eu enviar o link de compra pra você dar uma olhada:
 > [LINK_DE_COMPRA]"
 
 Tudo automático, integrado com WhatsApp. ✨
 
 ## 🧩 Nichos, agenda e áudio
 
-No setup o agente pergunta o tipo do seu negócio e já monta o prompt certo:
+No setup o agente pergunta o tipo do seu negócio e prepara as instruções do agente:
 
 | Nicho | O que o agente faz |
 |---|---|
@@ -176,11 +69,7 @@ No setup o agente pergunta o tipo do seu negócio e já monta o prompt certo:
 | Imobiliária ou corretor | Qualifica o interessado (compra ou aluguel, região, valor, prazo) e entrega o perfil pronto ao corretor |
 | Loja ou comércio | Ajuda a escolher o produto, trata objeções e passa o pedido fechado para a equipe |
 
-```bash
-python3 setup/nichos.py listar              # nichos disponíveis (no Windows: python)
-python3 setup/nichos.py campos clinica      # perguntas que o setup faz
-python3 ~/meu-agente/agenda_template.py --listar   # ver os agendamentos
-```
+Para explorar as opções, envie na conversa: **Quais tipos de negócio posso escolher? Mostre as perguntas da opção clínica.** Para consultar a agenda, peça: **Mostre meus agendamentos.**
 
 Nos nichos com agenda, cada confirmação vira uma linha em `~/meu-agente/agendamentos.csv`
 (abre no Excel e no Google Planilhas; dá para trocar o local no setup). A transcrição de
@@ -191,40 +80,34 @@ conversa como texto. Detalhes em [docs/nichos-agenda-audio.md](docs/nichos-agend
 
 - **O que fica no seu computador:** o histórico das conversas (SQLite) e o banco da Evolution API (Postgres no Docker)
 - **O que sai do seu computador:** para a IA responder, o texto das conversas é enviado ao provedor que você escolheu (OpenAI, Google Gemini ou Anthropic). Com a transcrição de áudio ligada, o áudio também vai para a OpenAI ou o Google
-- **Sem credenciais no código** — usa `.env`
-- **Sessões com TTL** — conversas expiram após 30 min de inatividade
-- **Open source** — veja exatamente o que funciona
+- **Chave de IA:** cole só na página própria que a IA abrir no navegador. Ela fica guardada no seu computador.
+- **Sessões:** a conversa em andamento expira após 30 min de inatividade
+- **Código aberto:** os arquivos do produto estão disponíveis neste repositório
 
-## 🚀 Deploy (Optional)
+## 🚀 Início automático
 
-Para rodas 24/7:
-- **macOS/Linux:** LaunchAgent automático roda na inicialização
-- **Windows:** o supervisor (`watcher_supervisor_template.ps1`) sobe o watcher ao fazer logon, esperando o Docker Desktop
-- **VPS:** Docker Compose em qualquer servidor
-- **Docker:** o `docker-compose.yml` da Evolution é gerado pelo `setup/install_evolution.py`
+Durante o setup, a IA configura o agente para voltar a rodar ao entrar na sua conta do computador no Mac e no Windows. No Windows, o agente espera o Docker Desktop iniciar.
 
 ## 📊 Versões Futuras
 
-- **v1.1** — Widget flutuante para sua landing page
-- **v1.2** — Dashboard com métricas dos leads
+- **v1.1**. Janela de conversa no seu site.
+- **v1.2**. Painel com métricas dos contatos.
 
 ## 📚 Documentação
 
 - [Nichos, agenda e áudio](docs/nichos-agenda-audio.md)
-- [Pré-requisitos por SO](docs/prerequisitos.md)
+- [Pré-requisitos por sistema](docs/prerequisitos.md)
 - [Guia visual do setup](docs/guia.html)
 
 ## 💬 Suporte
 
-Travou? A tabela **"Problemas que travam o aluno ANTES do setup começar"** no fim do
-[SETUP.md](SETUP.md) cobre os erros mais comuns (console do Node, PowerShell bloqueando
-scripts no Windows, `EACCES` do npm no Mac, permissões de pasta do macOS).
+Descreva o que apareceu na conversa com a IA. Em caso de erro de pasta, abra a pasta onde está o `SETUP.md` e escreva **INICIAR SETUP**.
 
-Se não resolver, cole o erro na [IA de Suporte](https://suporte.zxlab.com.br/hub).
+Se precisar de ajuda, fale com a [IA de Suporte](https://suporte.zxlab.com.br/hub).
 
 ## 📄 Licença
 
-MIT — use livremente em produção.
+MIT. Use livremente em produção.
 
 ---
 

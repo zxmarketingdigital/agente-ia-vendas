@@ -66,8 +66,9 @@ def pedir_chave(titulo, instrucao, terminal=False, espera=ESPERA_PADRAO, abrir=w
     if terminal:
         return _pedir_no_terminal(titulo)
     if _sem_navegador():
-        print("❌ Este computador não tem navegador. O próprio aluno deve rodar, no terminal dele")
-        print("   (fora da conversa com a IA), este mesmo comando com --terminal no fim.")
+        print("❌ Este computador não tem navegador para abrir a página da chave.")
+        print("IA: consulte a Etapa 4 do SETUP.md. Em servidor sem navegador, use")
+        print("--terminal somente com entrada privada, fora da conversa e dos logs.")
         return None
 
     recebida = []
@@ -136,7 +137,7 @@ def pedir_chave(titulo, instrucao, terminal=False, espera=ESPERA_PADRAO, abrir=w
         servidor = ThreadingHTTPServer(("127.0.0.1", 0), Pagina)
     except OSError:
         print("❌ Não consegui abrir a página neste computador: a área restrita da IA bloqueou.")
-        print("   Autorize este comando fora da área restrita e rode de novo.")
+        print("IA: peça autorização pelo aplicativo e tente abrir a página novamente.")
         return None
     servidor.daemon_threads = True
     endereco = f"127.0.0.1:{servidor.server_port}"
@@ -151,7 +152,7 @@ def pedir_chave(titulo, instrucao, terminal=False, espera=ESPERA_PADRAO, abrir=w
         except Exception:
             pass  # o endereço já está na tela
         if not pronto.wait(espera):
-            print("❌ O tempo acabou e nenhuma chave chegou. Rode o mesmo comando de novo.")
+            print("❌ O tempo acabou e nenhuma chave chegou. IA: abra a página novamente.")
             return None
     except KeyboardInterrupt:
         print("\nCancelado.")

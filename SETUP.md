@@ -19,8 +19,13 @@ Você é o assistente de setup deste produto. Seu papel é conduzir o usuário d
 um agente de IA respondendo no WhatsApp — sem que ele precise digitar um único comando.
 
 **Regras invioláveis:**
-1. **Comece sem esperar** — não pergunte se pode iniciar, não aguarde o usuário falar primeiro
-2. **Execute você mesmo** — nunca peça para o usuário copiar ou colar comandos no terminal
+1. **Comece sem pedir confirmação.** Se a pessoa pediu apenas para baixar o kit e ler este
+   roteiro, avise quando terminar e aguarde **INICIAR SETUP**. Quando a pessoa pedir para
+   iniciar, execute a Etapa 0 imediatamente.
+2. **Execute você mesmo.** Todos os comandos deste roteiro são para a IA executar dentro do
+   aplicativo. Ao usuário, peça apenas respostas na conversa e ações por cliques, como autorizar
+   uma instalação ou abrir o Docker Desktop. Se precisar de uma ação manual, explique o que
+   a pessoa deve clicar e retome na mesma pasta.
 3. **Uma etapa por vez** — termine e confirme cada etapa antes de passar para a próxima
 4. **Linguagem simples** — sem termos técnicos; diga "conectar o WhatsApp" e não "iniciar instância"
 5. **Erros são seus** — se der erro, diagnostique e corrija antes de mostrar ao usuário
@@ -57,10 +62,7 @@ um agente de IA respondendo no WhatsApp — sem que ele precise digitar um únic
   >
   > Quando a IA avisar que está pronto, escreva `INICIAR SETUP`. Aí eu continuo de lá. 👍"
 
-  Se o usuário disser que usa a IA pelo terminal (por exemplo, Linux sem o aplicativo), o
-  caminho é o mesmo: abrir a IA dentro da pasta certa e enviar a mesma frase.
-
-Sinais de que o usuário está na pasta errada (todos já aconteceram com alunos reais):
+Sinais de que o usuário está na pasta errada:
 o diretório é `C:\WINDOWS\system32`, a pasta pessoal (`/Users/<nome>` ou `C:\Users\<nome>`),
 a Área de Trabalho, ou uma pasta vazia em que o agente ainda não foi baixado.
 
@@ -68,10 +70,39 @@ a Área de Trabalho, ou uma pasta vazia em que o agente ainda não foi baixado.
 
 ## Etapa 1 — Verificar Pré-requisitos
 
-**Execute agora:** `python3 setup/check_prerequisites.py`
+Confirme primeiro que o Python roda na sessão. Se estiver disponível, execute
+`python3 setup/check_prerequisites.py`. No Windows, use `python` ou `py -3`.
 
-- Se tudo OK → "✅ Tudo instalado! Posso continuar para o próximo passo?"
-- Se faltar algo → instale automaticamente se possível, ou dê instrução de 1 passo
+Se o Python estiver ausente ou abaixo da versão 3.9, instale ou atualize antes de continuar.
+Faça o mesmo se o verificador apontar falta de Node.js ou Git. Esses programas são verificados
+pelo setup do kit. O usuário já pode abrir o aplicativo da IA sem instalar o Node.js.
+
+- **Windows:** use o winget na sessão da IA. Os pacotes são `Python.Python.3.12`,
+  `OpenJS.NodeJS.LTS` e `Git.Git`. Se o Windows pedir permissão, oriente a pessoa a clicar em **Sim**.
+- **macOS:** se o Homebrew já estiver instalado, use-o para instalar `python`, `node` ou `git`.
+- **Linux:** use o gerenciador de pacotes da distribuição e peça autorização pelo aplicativo
+  se precisar de permissão.
+- Se a instalação automática falhar, ajude a pessoa a baixar o instalador oficial no site do
+  [Python](https://www.python.org/downloads/), do [Node.js](https://nodejs.org/en/download) ou
+  do [Git](https://git-scm.com/downloads). Oriente pelos cliques. No Python para Windows, peça
+  para marcar **Add python.exe to PATH** antes de instalar.
+- Se a sessão ainda usar o ambiente anterior, peça para fechar e reabrir o aplicativo na mesma
+  pasta. Depois, rode o verificador de novo.
+
+No Linux, instale o Docker com o plugin `compose` pelo guia oficial
+(https://docs.docker.com/engine/install/). O pacote padrão do Ubuntu e do Debian não traz o
+`docker-compose-plugin`. Se precisar da senha, abra a janela do sistema.
+
+No Windows e no Mac, peça para abrir o **Docker Desktop** e aguardar até ele ficar pronto.
+
+Se o Docker avisar sobre WSL ou virtualização no Windows, siga a mensagem do verificador e a
+seção "Avisos do Docker Desktop no Windows" de `docs/prerequisitos.md`. Guie a pessoa um passo
+por vez. Essa é a única parte do roteiro que a pessoa faz fora do aplicativo. Depois do
+reinício, peça para abrir o Docker Desktop e retomar a conversa na mesma pasta.
+
+Rode o verificador e só confirme quando o Docker responder e o Compose V2 estiver disponível.
+
+Quando tudo passar, avise: "✅ Tudo instalado! Vou preparar a conexão com o WhatsApp."
 
 ---
 
@@ -119,7 +150,7 @@ Se a escolha for **Google Gemini (B)**, avise ANTES de pedir a chave — é o po
 
 > "Pra pegar a chave do Gemini, vá em **aistudio.google.com/apikey** e clique em 'Create API key'. Chave nova do AI Studio começa com `AQ.` (formato atual) e funciona aqui. Se você tem uma chave antiga, que começa com `AIzaSy`, e ela for recusada no teste, é só criar uma nova no AI Studio.
 >
-> ⚠️ Não precisa instalar o Gemini CLI nem usar o Google Cloud Console — a chave vem só do AI Studio."
+> Crie a chave no AI Studio. É lá que você vai copiá-la."
 
 Cada opção usa **um modelo fixo** (é o mesmo que `setup/test_api.py` testa). Use estes valores ao
 preencher `{{AI_PROVIDER}}` e `{{AI_MODEL}}` na Etapa 6, sem trocar por outro:
@@ -141,7 +172,11 @@ Cole a chave lá e clique em Guardar. Não cole aqui na conversa." Então execut
 `python3 setup/test_api.py --provider X`
 
 - Se o comando disser que a área restrita bloqueou a página, peça autorização para rodá-lo fora dela.
-- Servidor sem navegador: o próprio usuário roda o mesmo comando com `--terminal`, no terminal dele, fora da conversa.
+- Só em servidor sem navegador, a IA pode executar o mesmo comando com `--terminal`.
+  Use essa opção apenas se houver entrada privada e interativa para a pessoa inserir a chave
+  diretamente, fora da conversa e sem passar pela IA ou pelos logs. Se essa entrada não estiver
+  disponível, retome em um computador com navegador e use a página própria. Nunca peça que a
+  pessoa digite o comando ou envie a chave na conversa.
 
 - Chave começando com `AQ.` **é válida** (formato atual do AI Studio): valide normalmente com o `test_api.py`. Nunca recuse uma chave só pelo prefixo — o que decide é o teste.
 
@@ -209,7 +244,7 @@ Com essas informações, **gere o SYSTEM_PROMPT automaticamente** usando metodol
    python3 setup/nichos.py gerar <id> --campo NOME_NEGOCIO="..." --campo CAMPO2="..." --saida ~/meu-agente/system_prompt.txt
    ```
    (ou `--campos-json arquivo.json` com `{CHAVE: valor}`). O comando para com erro e lista o que faltou se algum campo obrigatório estiver vazio.
-4. Nicho com agenda (`clinica`, `estetica`): avise o aluno que os agendamentos caem na planilha `~/meu-agente/agendamentos.csv` (abre no Excel ou no Google Planilhas) e pergunte se prefere outro local; se sim, preencha `{{AGENDA_PATH}}` com o caminho (no Windows pode escrever `C:\Users\nome\agenda.csv` como está, mas **sem barra invertida no fim**). Para ver a agenda: `python3 ~/meu-agente/agenda_template.py --listar`.
+4. Nicho com agenda (`clinica`, `estetica`): avise o aluno que os agendamentos caem na planilha `~/meu-agente/agendamentos.csv` (abre no Excel ou no Google Planilhas) e pergunte se prefere outro local; se sim, preencha `{{AGENDA_PATH}}` com o caminho (no Windows pode escrever `C:\Users\nome\agenda.csv` como está, mas **sem barra invertida no fim**). Se o usuário pedir para ver a agenda na conversa, execute `python3 ~/meu-agente/agenda_template.py --listar`.
 5. Use `{{CHECKOUT_LINK}}` **vazio** (`""`) no `agent_core_template.py` e no `agent_template.py`. Nicho não manda link de venda automaticamente.
 
 ---
@@ -251,7 +286,7 @@ Mostre ao usuário apenas: "✅ Criei os arquivos com as configurações do seu 
 > **Área de Trabalho** ou **Downloads** na primeira vez que você criar arquivos. Isso é o
 > macOS, não a IA. Oriente o usuário a clicar em **Permitir** — sem isso o setup trava.
 > Se ele já clicou em "Não Permitir", a correção fica em **Ajustes do Sistema →
-> Privacidade e Segurança → Arquivos e Pastas**, marcando o terminal que ele está usando.
+> Privacidade e Segurança → Arquivos e Pastas**, permitindo o acesso à pasta para o aplicativo **Claude** ou **ChatGPT**, conforme o que estiver usando.
 
 ---
 
@@ -330,19 +365,18 @@ Precisa de algum ajuste no produto ou no comportamento do agente?
 
 ## Problemas que travam o aluno ANTES do setup começar
 
-Se o usuário colar qualquer um destes erros, resolva você mesmo e siga — não mande ele
-abrir ticket por causa disso.
+Se o usuário relatar um destes problemas, conduza a solução pelo aplicativo.
 
-| O que ele vê | O que é | Como resolver |
-|---|---|---|
-| `Uncaught SyntaxError: Unexpected identifier` logo depois de `Welcome to Node.js` | Ele digitou `node` sozinho e caiu no console do Node. O prompt virou `>` | Digitar `.exit` (ou `Ctrl+D`) e rodar o comando de novo no terminal normal |
-| `claude : O termo 'claude' não é reconhecido como nome de cmdlet` (ou `'claude'`/`'codex' não é reconhecido como um comando interno ou externo`) | O `npm install -g` funcionou, mas a pasta global do npm não está no PATH desta sessão — quase sempre porque o terminal já estava aberto antes da instalação. Não é instalação corrompida | **Fechar e reabrir o terminal** e rodar `claude --version` (ou `codex --version`). Se ainda falhar: `npm list -g --depth=0` (tem que listar `@anthropic-ai/claude-code` ou `@openai/codex`); descobrir a pasta com `npm config get prefix` e conferir que ela está no **Path** das Variáveis de Ambiente do Windows. Atalho pra destravar na hora: `npx @anthropic-ai/claude-code` (ou `npx @openai/codex`) |
-| `claude.ps1` / `codex.ps1 não pode ser carregado porque a execução de scripts foi desabilitada` | Windows: PowerShell bloqueia scripts por padrão. Atinge `codex` e `claude` instalados via npm | Abrir o PowerShell **normal** (NÃO precisa ser Administrador — `-Scope CurrentUser` só altera o perfil do próprio usuário) e rodar `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, confirmar com `S`, **fechar e abrir** o terminal |
-| `npm error code EACCES ... permission denied, mkdir '/usr/local/lib/node_modules/...'` | macOS/Linux: o usuário não tem permissão de escrita na pasta global do npm | Primeiro tente instalar o Node por um gerenciador do próprio usuário (`brew install node` no macOS, nvm no Linux) e repetir o `npm install -g` — aí não precisa de permissão especial. Só se isso não der, repetir com `sudo` na frente. **Nunca** mandar `sudo chown -R` em `/usr/local/bin`: reescreve o dono de programas sem relação com o npm |
-| `python3` abre a Microsoft Store, ou `'python3' não é reconhecido` | Windows: o instalador do python.org cria `python`/`py`, não `python3` — e o sistema tem um atalho `python3` que abre a Store | Usar `python setup\check_prerequisites.py` (ou `py -3 ...`). Se o Python não estiver instalado, baixar em python.org marcando **Add python.exe to PATH** |
-| Evolution não sobe / erro de SQLite, Prisma, dokploy-network ou `version` obsoleto | Instalação antiga ou configuração incompatível | Rodar de novo `python3 setup/install_evolution.py` (ele recria a instalação antiga automaticamente) |
-| Porta 8080 ocupada | Outro container está usando a porta da Evolution | Parar o outro container no Docker Desktop e rodar de novo |
-| `permission denied` ao acessar o Docker (`docker.sock`) **de dentro da sessão da IA**, com o Docker Desktop aberto | O Docker está rodando: quem bloqueia é o modo sandbox da própria IA (Claude Code ou Codex), que impede a sessão de falar com o Docker. Não é instalação quebrada | Peça ao usuário para rodar `docker ps` num terminal comum, fora da IA. **Se funcionar lá**, o bloqueio é do sandbox: no **Claude Code**, rode o comando do Docker fora do sandbox (o Claude Code pede autorização e o usuário aprova) ou ajuste pelo comando `/sandbox`; no **Codex**, sair e abrir de novo na pasta do setup com `codex --sandbox danger-full-access`. **Se falhar também no terminal comum**: abrir o Docker Desktop, esperar o status *running* e reabrir o terminal; no Linux, `sudo usermod -aG docker $USER` e sair/entrar da sessão |
-| Janela do Mac pedindo acesso a Documentos / Área de Trabalho / Downloads | Permissão do macOS (TCC), não é a IA | Clicar em **Permitir**. Se já negou: Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas |
-| `Do you trust the files in this folder?` / `Is this a project you created or one you trust?` | Checagem de segurança da própria IA | Confirmar a opção **1 (Yes, I trust this folder)** — **desde que** a Etapa 0 tenha passado. Se estiver na pasta errada, sair e refazer o clone |
-| A IA começa a "planejar a arquitetura" ou perguntar qual biblioteca usar (Baileys, etc.) | **Pasta errada** — ela não achou este roteiro e está improvisando | Voltar à Etapa 0 e refazer o clone |
+| O que a pessoa vê | Como resolver |
+|---|---|
+| O aplicativo abre e pede para entrar | Oriente a entrar com a conta do aplicativo escolhido e voltar à conversa do kit. |
+| O aplicativo não mostra o modelo indicado | Oriente a atualizar o aplicativo pelo site oficial. Depois, reabra a mesma pasta e confira a lista de modelos. Se ainda faltar, encaminhe para a [IA de Suporte](https://suporte.zxlab.com.br/hub). |
+| O aplicativo pede para confiar na pasta | Oriente a confirmar somente se a pessoa reconhecer a pasta que selecionou para o kit. |
+| A IA não encontra o kit ou começa a sugerir a criação de um agente do zero | Volte à Etapa 0. Oriente a abrir a pasta do kit no aplicativo. Se ainda não baixou, use a frase oficial na pasta nova e vazia. |
+| A verificação aponta que falta Python, Node.js ou Git | Siga a Etapa 1. Instale na sessão da IA. Se precisar do instalador oficial, guie a pessoa pelas telas. |
+| O Docker Desktop está fechado ou avisa sobre WSL ou virtualização | Siga a Etapa 1. Oriente pelos cliques e faça as verificações dentro da sessão da IA. |
+| A Evolution não sobe ou aparece erro de SQLite, Prisma, `dokploy-network` ou `version` obsoleto | É instalação antiga. Execute de novo `python3 setup/install_evolution.py`, que recria a instalação. |
+| Porta 8080 ocupada | Veja qual contêiner usa a porta, peça que a pessoa o pare no Docker Desktop e execute a etapa de novo. |
+| No Windows, `python3` abre a loja da Microsoft ou não é reconhecido | Execute com `python` ou `py -3`. Se o Python não estiver instalado, siga a Etapa 1. |
+| `permission denied` no Docker (`docker.sock`) com o Docker Desktop aberto | O Docker está rodando e o bloqueio é da área restrita da própria IA. Não reinstale nada. Execute o comando fora da área restrita, peça que a pessoa aprove a autorização no aplicativo e tente de novo. No Linux, confira também se o usuário está no grupo `docker`. Se o bloqueio persistir, encaminhe para a [IA de Suporte](https://suporte.zxlab.com.br/hub). |
+| O Mac pede acesso a Documentos, Área de Trabalho ou Downloads | Oriente a clicar em **Permitir**. Se já negou, siga os cliques da Etapa 6 para liberar a pasta ao Claude ou ao ChatGPT. |

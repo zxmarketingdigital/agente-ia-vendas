@@ -52,27 +52,30 @@ CHECKS = [
 
 INSTRUCOES = {
     "python": [
-        "Windows: baixe em https://www.python.org/downloads/ (marque 'Add to PATH')",
+        "IA: no Windows, instale via winget. A pessoa so confirma a permissao.",
+        "Se precisar do instalador de https://www.python.org/downloads/,",
+        "oriente a pessoa a marcar 'Add python.exe to PATH'.",
     ],
     "python3": [
-        "macOS:   brew install python3",
-        "Linux:   sudo apt install python3 python3-pip python3-venv",
+        "IA: instale com o Homebrew se ja estiver disponivel no Mac.",
+        "No Linux, use o gerenciador de pacotes da distribuicao.",
+        "Se precisar de um instalador, use https://www.python.org/downloads/.",
     ],
     "node": [
-        "macOS:   brew install node   (ou baixe em https://nodejs.org/en/download)",
-        "Linux:   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash",
-        "         export NVM_DIR=\"$HOME/.nvm\" && . \"$NVM_DIR/nvm.sh\"   (carrega o nvm nesta sessao)",
-        "         nvm install 20",
-        "Windows: winget install OpenJS.NodeJS.LTS",
+        "IA: use o winget no Windows, o Homebrew ja instalado no Mac",
+        "ou o gerenciador de pacotes da distribuicao no Linux.",
+        "Se precisar de um instalador, use https://nodejs.org/en/download.",
     ],
     "git": [
-        "macOS:   brew install git",
-        "Linux:   sudo apt install git",
-        "Windows: winget install Git.Git",
+        "IA: use o winget no Windows, o Homebrew ja instalado no Mac",
+        "ou o gerenciador de pacotes da distribuicao no Linux.",
+        "Se precisar de um instalador, use https://git-scm.com/downloads.",
     ],
     "docker": [
-        "macOS/Windows: https://www.docker.com/products/docker-desktop",
-        "Linux:         siga https://docs.docker.com/engine/install/ (instala Docker + plugin compose)",
+        "IA: no Windows e no Mac, oriente pelos cliques do instalador oficial:",
+        "https://www.docker.com/products/docker-desktop",
+        "No Linux, instale o Docker com o plugin compose pelo guia oficial:",
+        "https://docs.docker.com/engine/install/",
     ],
 }
 
@@ -103,7 +106,7 @@ def estamos_dentro_da_pasta():
 
 
 def frase_para_baixar():
-    """Frase que o aluno envia na conversa: a IA baixa o agente, sem terminal.
+    """Frase que o aluno envia na conversa do aplicativo: a IA baixa o agente.
 
     E' a mesma do Passo 7 da pagina do curso, sem acento de proposito: o console do
     Windows pode quebrar ao imprimir. Se mudar aqui, mudar la tambem.
@@ -212,15 +215,15 @@ def main():
         sys.exit(2)
 
     if not estamos_dentro_da_pasta():
-        print("\n[X] TERMINAL FORA DA PASTA DO PRODUTO")
+        print("\n[X] SESSAO FORA DA PASTA DO PRODUTO")
         print("=" * 60)
         print("\nOs arquivos existem em:")
         print("   %s" % raiz_do_repo())
-        print("mas o terminal esta em:")
+        print("mas a sessao da IA esta em:")
         print("   %s" % os.getcwd())
         print("\nAs proximas etapas usam caminhos relativos e vao falhar assim.")
-        print("IA: PARE e rode primeiro:\n")
-        print("   cd %s\n" % raiz_do_repo())
+        print("IA: confirme que a pasta do produto esta aberta no aplicativo.")
+        print("Use essa pasta para executar os scripts antes de continuar.")
         sys.exit(2)
 
     print("\n[OK] Pasta do produto confirmada:")
@@ -342,36 +345,34 @@ def main():
                 print("  mesmos containers e substitui o Docker Desktop no resto do setup.")
             else:
                 print("\nDocker esta instalado, mas o servico nao respondeu.")
-                print("  macOS/Windows: abra o app Docker Desktop e espere o icone")
-                print("                 da baleia ficar estavel. No Windows, se aparecer")
-                print("                 'WSL is not installed', rode 'wsl --install' no")
-                print("                 PowerShell como Administrador e reinicie.")
-                print("  Linux:         sudo systemctl start docker")
+                print("IA: no Windows e no Mac, peca para abrir o Docker Desktop e aguardar.")
+                print("No Linux, a propria IA inicia o servico do Docker.")
+                print("No Windows, se aparecer 'WSL is not installed', rode 'wsl --install' no")
+                print("PowerShell como Administrador e reinicie.")
 
         if compose_ausente:
-            print("\nO comando `docker compose` (plugin V2) nao respondeu.")
-            print("A Etapa 2 depende dele para subir a Evolution API.")
-            print("  Linux:         siga https://docs.docker.com/engine/install/ — o apt padrao")
-            print("                 do Ubuntu/Debian NAO tem o pacote docker-compose-plugin")
-            print("  macOS/Windows: atualize o Docker Desktop (ja vem com o plugin)")
+            print("\nO Docker Compose V2 nao respondeu.")
+            print("A Etapa 2 depende dele para conectar o agente ao WhatsApp.")
+            print("IA: no Windows e no Mac, oriente a atualizacao do Docker Desktop.")
+            print("No Linux, siga https://docs.docker.com/engine/install/. O pacote padrao do")
+            print("Ubuntu e do Debian NAO traz o docker-compose-plugin.")
 
-        print("\nDepois de resolver, rode de novo:")
-        print("  %s setup/check_prerequisites.py\n" % PY_CMD)
+        print("\nIA: se precisar, peca para reabrir o aplicativo na mesma pasta.")
+        print("Execute novamente: %s setup/check_prerequisites.py\n" % PY_CMD)
         sys.exit(1)
 
     # Aviso, nao bloqueio: so importa para quem escolheu o Claude Code.
     node = versao_do_node()
     if node is not None and node[:1] < NODE_CLAUDE_CODE:
-        print("\n[!] Seu Node e' %s. O Codex roda nele, mas o Claude Code"
+        print("\n[!] Node %s detectado. O aplicativo ja esta aberto."
               % ".".join(str(n) for n in node))
-        print("    exige Node %d ou maior — se voce escolheu o Claude Code,"
+        print("    IA: se precisar atualizar o Node, prefira a versao %d ou maior."
               % NODE_CLAUDE_CODE[0])
-        print("    atualize o Node antes de instalar a CLI.")
 
     print("\n" + "=" * 60)
     print("[OK] Todos os pre-requisitos estao instalados!")
     print("=" * 60)
-    print("\nProxima etapa:")
+    print("\nIA: execute a proxima etapa:")
     print("  %s setup/install_evolution.py\n" % PY_CMD)
 
 
